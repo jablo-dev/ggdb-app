@@ -7,7 +7,6 @@ import { AppFooter } from './app.footer';
 import { LayoutService } from '../service/layout.service';
 import { ConfirmDialog } from 'primeng/confirmdialog';
 import { ToolbarService } from '../../service/toolbar.service';
-import { ToastService } from '../../service/toast.service';
 
 @Component({
     selector: 'app-layout',
@@ -39,8 +38,7 @@ export class AppLayout {
         public layoutService: LayoutService,
         public renderer: Renderer2,
         public router: Router,
-        public toolbarService: ToolbarService,
-        public toastService: ToastService
+        public toolbarService: ToolbarService
     ) {
         this.overlayMenuOpenSubscription = this.layoutService.overlayOpen$.subscribe(() => {
             if (!this.menuOutsideClickListener) {

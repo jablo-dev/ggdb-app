@@ -55,6 +55,8 @@ export class DataService {
                 this.loginService.setLoggedIn(success);
 
                 if (success) {
+                    this.recordsLoaded = false;
+                    this.records = [];
                     const username = requestBody.username;
                     this.loginService.setUsername(username);
                     this.username = username;
@@ -69,10 +71,6 @@ export class DataService {
                         }));
                     }
 
-                    // Delay toast after route navigation
-                    setTimeout(() => {
-                        // Temporary disabled toast here
-                    }, 200);
                     this.router.navigate(['/']);
                 } else {
                     this.toast.error('Login failed', 'Invalid credentials.');
@@ -129,7 +127,7 @@ export class DataService {
     }
 
     getAllRecords(username: string): Observable<GameRecord[]> {
-        if (this.recordsLoaded && this.records.length > 0) {
+        if (this.recordsLoaded) {
             return of(this.records);
         }
         const url = `${this.apiUrl}?action=read&username=${username.toLowerCase()}`;
@@ -159,6 +157,11 @@ export class DataService {
         return this.records;
     }
 
+    // A failed read must not be mistaken for an empty library when checking achievements.
+    getLoadedRecords(): GameRecord[] | null {
+        return this.recordsLoaded ? this.records : null;
+    }
+
     createRecord(username: string, recordData: any): Observable<any> {
         const url = `${this.apiUrl}?action=create&username=${username.toLowerCase()}`;
         const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
@@ -176,10 +179,7 @@ export class DataService {
                 }
                 this.recordsLoaded = false; // Invalidate cache
             }),
-            catchError(error => {
-                this.toast.error('Create failed', 'Something went wrong while saving.');
-                return of({ success: false });
-            })
+            catchError(() => of({ success: false }))
         );
     }
 
@@ -200,10 +200,7 @@ export class DataService {
                 }
                 this.recordsLoaded = false; // Invalidate cache
             }),
-            catchError(error => {
-                this.toast.error('Update failed', 'Something went wrong while updating.');
-                return of({ success: false });
-            })
+            catchError(() => of({ success: false }))
         );
     }
 
@@ -226,10 +223,7 @@ export class DataService {
                 }
                 this.recordsLoaded = false; // Invalidate cache
             }),
-            catchError(error => {
-                this.toast.error('Delete failed', 'Something went wrong while deleting.');
-                return of({ success: false });
-            })
+            catchError(() => of({ success: false }))
         );
     }
 
@@ -256,6 +250,8 @@ export class DataService {
         return this.http.get<any>(url, { withCredentials: true }).pipe(
             tap(() => {
                 this.records = [];
+                this.recordsLoaded = false;
+                this.toast.clear();
                 this.sessionId = null;
                 this.username = null;
                 this.isAdmin = false;

@@ -24,7 +24,7 @@
                 tooltipPosition="top"
                 label="{{ 'detail.save' | translate }}"
                 (click)="save()"
-                [disabled]="form.invalid"
+                [disabled]="form.invalid || saving"
             ></button>
 
             <!-- Reset -->
@@ -74,7 +74,7 @@
                 pTooltip="{{ 'detail.save_changes' | translate }}"
                 tooltipPosition="top"
                 (click)="save()"
-                [disabled]="form.invalid"
+                [disabled]="form.invalid || saving"
             ></button>
 
             <!-- Cancel -->

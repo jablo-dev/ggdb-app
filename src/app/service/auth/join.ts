@@ -7,15 +7,13 @@ import { ButtonModule } from 'primeng/button';
 import { RippleModule } from 'primeng/ripple';
 import { AppFloatingConfigurator } from '../../layout/component/app.floatingconfigurator';
 import { DataService } from '../data.service';
-import { MessageService } from 'primeng/api';
-import { Toast } from 'primeng/toast';
+import { ToastService } from '../toast.service';
 
 @Component({
     selector: 'app-join',
     standalone: true,
-    imports: [InputTextModule, PasswordModule, ButtonModule, RippleModule, FormsModule, AppFloatingConfigurator, Toast],
+    imports: [InputTextModule, PasswordModule, ButtonModule, RippleModule, FormsModule, AppFloatingConfigurator],
     template: `
-        <p-toast position="top-right" [style]="{ top: '50px' }" [breakpoints]="{ '600px': { top: '70px' } }" styleClass="z-[1100] right-6" />
         <app-floating-configurator />
         <div class="bg-surface-50 dark:bg-surface-950 flex items-center justify-center min-h-screen min-w-[100vw] overflow-hidden">
             <div class="flex flex-col items-center justify-center">
@@ -94,7 +92,7 @@ export class JoinComponent {
     constructor(
         private dataService: DataService,
         private router: Router,
-        private toast: MessageService
+        private toast: ToastService
     ) {}
 
     register(): void {

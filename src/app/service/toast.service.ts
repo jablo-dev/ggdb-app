@@ -1,34 +1,50 @@
-import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { computed, Injectable, signal } from '@angular/core';
 
-export interface ToastMessage {
-    severity: 'success' | 'error' | 'info' | 'warn';
+interface Notification {
+    severity: 'success' | 'error' | 'warn' | 'info' | 'achievement';
     summary: string;
     detail: string;
+    life?: number;
+    icon?: string;
+}
+
+export interface ToastMessage extends Notification {
     id: number;
+    life: number;
 }
 
 @Injectable({ providedIn: 'root' })
 export class ToastService {
-    private toastSubject = new BehaviorSubject<ToastMessage | null>(null);
-    toast$ = this.toastSubject.asObservable();
-    private currentId = 0;
+    private nextId = 0;
+    private readonly queue = signal<ToastMessage[]>([]);
+    readonly visible = computed(() => this.queue().slice(0, 2));
 
-    constructor() {}
-
-    success(summary: string, detail: string): void {
-        console.log('[Toast] success fired');
-        const message: ToastMessage = { severity: 'success', summary, detail, id: ++this.currentId };
-        this.toastSubject.next(message);
+    add(message: Notification) {
+        const toast = { ...message, id: ++this.nextId, life: message.life ?? 4500 };
+        this.queue.update(queue => [...queue, toast]);
     }
 
-    error(summary: string, detail: string): void {
-        console.log('[Toast] error fired');
-        const message: ToastMessage = { severity: 'error', summary, detail, id: ++this.currentId };
-        this.toastSubject.next(message);
+    success(summary: string, detail: string) {
+        this.add({ severity: 'success', summary, detail });
+    }
+
+    error(summary: string, detail: string) {
+        this.add({ severity: 'error', summary, detail, life: 7500 });
+    }
+
+    warn(summary: string, detail: string) {
+        this.add({ severity: 'warn', summary, detail, life: 6000 });
+    }
+
+    achievement(summary: string, detail: string, icon: string) {
+        this.add({ severity: 'achievement', summary, detail, icon, life: 6000 });
+    }
+
+    dismiss(id: number) {
+        this.queue.update(queue => queue.filter(toast => toast.id !== id));
     }
 
     clear() {
-        this.toastSubject.next(null);
+        this.queue.set([]);
     }
 }

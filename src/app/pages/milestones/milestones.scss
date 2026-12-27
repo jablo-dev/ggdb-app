@@ -1,0 +1,287 @@
+:host {
+    display: block;
+    --accent: color-mix(in srgb, var(--primary-color) 66%, black);
+    --soft: color-mix(in srgb, var(--primary-color) 12%, transparent);
+    --line: color-mix(in srgb, var(--text-color) 11%, transparent);
+    --muted: var(--text-color-secondary);
+    font-variant-numeric: tabular-nums;
+}
+:host-context(.app-dark) {
+    --accent: var(--primary-color);
+}
+header,
+.tools,
+.filters,
+.next div,
+.status,
+h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+header {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: clamp(20px, 3vw, 44px);
+    gap: clamp(16px, 2vw, 34px);
+    border-radius: 22px;
+    color: white;
+    --accent: color-mix(in srgb, var(--primary-color) 64%, white);
+    background: radial-gradient(ellipse at 18% 0%, color-mix(in srgb, var(--primary-color) 34%, black), transparent 65%), color-mix(in srgb, var(--primary-color) 10%, #090a0d);
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: repeating-radial-gradient(circle at 11% 50%, transparent 0 34px, var(--accent) 35px, transparent 36px 58px);
+        opacity: 0.14;
+        mask-image: linear-gradient(to right, black, transparent 75%);
+    }
+}
+h1,
+h2,
+h3 {
+    color: inherit;
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+}
+h1 {
+    font-size: clamp(1.45rem, 2vw, 2.1rem);
+    margin-bottom: 8px;
+}
+strong {
+    font-size: 2rem;
+    color: var(--accent);
+    margin-right: 6px;
+}
+strong span {
+    font-size: 1.2rem;
+}
+.ring {
+    width: clamp(82px, 9vw, 132px);
+    aspect-ratio: 1;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: conic-gradient(var(--accent) var(--share), #ffffff24 0);
+    i {
+        display: grid;
+        place-items: center;
+        width: 88%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        font-size: clamp(2rem, 3.8vw, 4rem);
+        color: var(--accent);
+        background: color-mix(in srgb, var(--primary-color) 18%, black);
+        text-shadow: 0 0 24px var(--accent);
+    }
+}
+.next {
+    margin-left: auto;
+    width: min(43%, 480px);
+    font-size: 0.91rem;
+    color: #ffffffdb;
+    small {
+        color: var(--accent);
+        font-weight: bold;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+    div {
+        justify-content: space-between;
+        margin: 9px 0;
+        color: white;
+    }
+    b {
+        font-size: 1.18rem;
+    }
+    progress {
+        margin: 0 0 10px;
+        background: #ffffff25;
+    }
+}
+p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin: 14px 0 20px;
+}
+.tools {
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+.filters {
+    gap: 4px;
+    background: var(--surface-card);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+}
+button,
+select {
+    cursor: pointer;
+    padding: 10px 16px;
+    border-radius: 9px;
+    font-size: 0.93rem;
+    font-weight: 600;
+}
+button:hover {
+    background: var(--soft);
+}
+button[aria-pressed='true'] {
+    color: var(--primary-contrast-color);
+    background: var(--primary-color);
+}
+select {
+    background: var(--surface-card);
+    border: 1px solid var(--line);
+}
+h2 {
+    margin: 28px 0 14px;
+    font-size: 1.25rem;
+}
+h2 small {
+    font-size: 0.84rem;
+    color: var(--accent);
+    background: var(--soft);
+    border-radius: 8px;
+    padding: 5px 9px;
+}
+h2::after {
+    content: '';
+    height: 1px;
+    flex: 1;
+    background: var(--line);
+}
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+    gap: 14px;
+}
+article {
+    display: grid;
+    grid-template-columns: 62px 1fr;
+    align-items: center;
+    gap: 16px;
+    background: var(--surface-card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 19px;
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.42;
+}
+.earned {
+    border-color: color-mix(in srgb, var(--primary-color) 33%, transparent);
+    background: linear-gradient(125deg, var(--soft), transparent 70%), var(--surface-card);
+    .emblem,
+    .status {
+        color: var(--accent);
+    }
+    .emblem {
+        background: linear-gradient(145deg, var(--accent), var(--soft));
+    }
+}
+.emblem {
+    display: grid;
+    position: relative;
+    isolation: isolate;
+    width: 62px;
+    height: 70px;
+    place-content: center;
+    text-align: center;
+    background: var(--line);
+    clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%);
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 2px;
+        z-index: -1;
+        clip-path: inherit;
+        background: var(--surface-card);
+    }
+    i {
+        font-size: 1.5rem;
+        line-height: 1.15;
+    }
+    b {
+        font-size: 0.8rem;
+    }
+}
+h3 {
+    font-size: 1.1rem;
+    margin-bottom: 4px;
+    color: var(--text-color);
+}
+.status {
+    grid-column: 1/-1;
+    align-self: end;
+    font-size: 0.83rem;
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+    gap: 8px;
+    font-weight: 600;
+}
+.status b {
+    white-space: nowrap;
+}
+time {
+    margin-left: auto;
+    color: var(--muted);
+    font-weight: 400;
+}
+progress {
+    display: block;
+    appearance: none;
+    border: none;
+    width: 100%;
+    min-width: 0;
+    height: 7px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--line);
+    accent-color: var(--accent);
+}
+progress::-webkit-progress-bar {
+    background: transparent;
+}
+progress::-webkit-progress-value {
+    background: linear-gradient(90deg, var(--primary-color), var(--accent));
+}
+.empty {
+    text-align: center;
+    padding: 3rem 0;
+}
+.empty button {
+    color: var(--accent);
+}
+@media (max-width: 760px) {
+    header {
+        flex-wrap: wrap;
+    }
+    .next {
+        width: 100%;
+        border-top: 1px solid #ffffff26;
+        padding-top: 16px;
+    }
+    .filters,
+    select {
+        width: 100%;
+    }
+    button {
+        flex: 1;
+        padding-inline: 5px;
+        font-size: 0.84rem;
+    }
+    article {
+        padding: 16px;
+    }
+    .summary {
+        font-size: 0.84rem;
+    }
+    strong {
+        font-size: 1.6rem;
+    }
+}

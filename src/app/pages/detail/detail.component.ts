@@ -27,7 +27,7 @@ import { DataService } from '../../service/data.service';
 import { GameRecord } from '../../models/record.model';
 import { ToastService } from '../../service/toast.service';
 import { ConfirmationService } from 'primeng/api';
-import { StatService } from '../../service/stat.service';
+import { MilestoneService } from '../milestones/milestone.service';
 import { Toolbar } from 'primeng/toolbar';
 import { ClipboardService } from '../../service/clipboard.service';
 import { IgdbService, IgdbCover, IgdbGame } from '../../service/igdb.service';
@@ -35,13 +35,12 @@ import { AutoComplete } from 'primeng/autocomplete';
 import { ToolbarService } from '../../service/toolbar.service';
 import { DataDisplayService } from '../../service/data-display.service';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { Subscription } from 'rxjs';
+import { finalize, map, of, Subscription, switchMap } from 'rxjs';
 
 @Component({
     selector: 'app-detail',
     standalone: true,
     imports: [CommonModule, FormsModule, ReactiveFormsModule, InputTextModule, ToggleSwitchModule, SelectModule, InputNumberModule, DatePickerModule, TextareaModule, FloatLabelModule, SliderModule, ButtonModule, Rating, TooltipModule, FieldsetModule, DialogModule, ProgressSpinnerModule, AutoComplete, TranslatePipe],
-    providers: [StatService],
     templateUrl: './detail.component.html',
     styleUrl: './detail.component.scss'
 })
@@ -49,7 +48,8 @@ export class DetailComponent implements OnInit, OnDestroy {
     @ViewChild('toolbarTemplate', { static: true }) toolbarTemplate!: TemplateRef<any>;
 
     private source: string | null = null;
-    statService: StatService = inject(StatService);
+    private readonly milestones = inject(MilestoneService);
+    saving = false;
     dataDisplay: DataDisplayService = inject(DataDisplayService);
     form!: FormGroup;
     formEditable = false;
@@ -223,7 +223,7 @@ export class DetailComponent implements OnInit, OnDestroy {
             backlogItem: rawValue.backlogItem ? 1 : 0,
             canceled: rawValue.canceled ? 1 : 0
         };
-        return this.statService.getTotalScore(rawRecord);
+        return this.dataDisplay.getTotalScore(rawRecord);
     }
 
     toggleEdit(): void {
@@ -262,6 +262,7 @@ export class DetailComponent implements OnInit, OnDestroy {
     }
 
     save(): void {
+        if (this.saving) return;
         if (this.form.invalid) {
             this.form.markAllAsTouched();
             return;
@@ -305,19 +306,30 @@ export class DetailComponent implements OnInit, OnDestroy {
 
         const isUpdate = raw.id && raw.id > 0;
         const request$ = isUpdate ? this.dataService.updateRecord(username, payload) : this.dataService.createRecord(username, payload);
-
-        request$.subscribe({
-            next: () => {
-                this.router.navigate(['/overview'], {
-                    queryParams: {
-                        toast: isUpdate ? 'updated' : 'created',
-                        game: payload.name
-                    }
-                });
-            },
-            error: () => {
-                this.toast.error(`${isUpdate ? 'Update' : 'Create'} failed`, 'Something went wrong while saving.');
+        const baseline$ = payload.backlogItem || payload.canceled
+            ? of(null)
+            : this.dataService.getAllRecords(username).pipe(map(() => this.dataService.getLoadedRecords()));
+        this.saving = true;
+        baseline$.pipe(
+            switchMap(before => request$.pipe(map(response => ({before, response})))),
+            finalize(() => this.saving = false)
+        ).subscribe(({ before, response }) => {
+            if (!response || response.success === false || response.error) {
+                this.toast.error(this.translate.instant('notifications.failed'), response?.message || this.translate.instant('notifications.retry'));
+                return;
             }
+            this.toast.success(this.translate.instant(isUpdate ? 'notifications.updated' : 'notifications.created'), payload.name);
+            if (before) {
+                const saved = { ...payload, ownerId: raw.ownerId };
+                for (const badge of this.milestones.newlyUnlocked(before, saved)) {
+                    this.toast.achievement(
+                        this.translate.instant('milestones.names.' + badge.id),
+                        this.translate.instant('milestones.rules.' + (badge.rule ?? badge.metric), { n: badge.target }),
+                        badge.icon
+                    );
+                }
+            }
+            this.router.navigate(['/overview']);
         });
     }
 
@@ -338,8 +350,12 @@ export class DetailComponent implements OnInit, OnDestroy {
         if (!username || !id) return;
 
         this.dataService.deleteRecord(username, id).subscribe({
-            next: () => {
-                this.toast.success('Deleted', `${this.form.get('name')?.value} has been deleted.`);
+            next: response => {
+                if (!response || response.success === false || response.error) {
+                    this.toast.error(this.translate.instant('notifications.deleteFailed'), response?.message || this.translate.instant('notifications.retry'));
+                    return;
+                }
+                this.toast.success(this.translate.instant('notifications.deleted'), this.form.get('name')?.value);
                 this.router.navigate(['/overview']);
             }
         });
@@ -408,7 +424,7 @@ export class DetailComponent implements OnInit, OnDestroy {
     openCoverDialog(): void {
         const name = this.form.get('name')?.value;
         if (!name) {
-            this.toast.error('No name', 'Please enter a game name first.');
+            this.toast.warn(this.translate.instant('notifications.missingName'), this.translate.instant('notifications.enterName'));
             return;
         }
         const username = this.dataService.loginService.getUsername();

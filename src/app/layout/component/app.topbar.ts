@@ -10,13 +10,12 @@ import { ProgressBar } from 'primeng/progressbar';
 import { VersionService } from '../../service/version.service';
 import { ScrollService } from '../../service/scroll.service';
 import { AppSubTopbar } from './app.sub-topbar';
-import { AppToastBar } from './app.toast-bar';
 import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-topbar',
     standalone: true,
-    imports: [RouterModule, CommonModule, ProgressBar, AppSubTopbar, AppToastBar, TranslatePipe],
+    imports: [RouterModule, CommonModule, ProgressBar, AppSubTopbar, TranslatePipe],
     templateUrl: 'app.topbar.html'
 })
 export class AppTopbar {
@@ -112,6 +111,14 @@ export class AppTopbar {
             this.scrollService.setScrollPosition('overview', scrollContainer.scrollTop);
         }
         this.router.navigate(['/']);
+    }
+
+    openMilestones(): void {
+        const scrollContainer = document.querySelector('.layout-main');
+        if (scrollContainer && this.router.url === '/overview') {
+            this.scrollService.setScrollPosition('overview', scrollContainer.scrollTop);
+        }
+        this.router.navigate(['/milestones']);
     }
 
     openProfile(): void {

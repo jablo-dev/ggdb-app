@@ -7,8 +7,7 @@ import { CardModule } from 'primeng/card';
 import { EntryCardComponent } from '../../components/entry-card/entry-card.component';
 import { YearlyLineBreakComponent } from '../../components/yearly-line-break/yearly-line-break.component';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
-import { ToastService } from '../../service/toast.service';
+import { Router } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { InputText } from 'primeng/inputtext';
 import { IconField } from 'primeng/iconfield';
@@ -48,8 +47,6 @@ export class OverviewComponent implements OnInit, OnDestroy {
     @ViewChild('toolbarTemplate', { static: true }) toolbarTemplate!: TemplateRef<any>;
 
     private readonly dataService = inject(DataService);
-    private readonly route = inject(ActivatedRoute);
-    private readonly toast = inject(ToastService);
     private readonly router = inject(Router);
     private readonly loadingService = inject(LoadingService);
     private readonly scrollService = inject(ScrollService);
@@ -202,36 +199,6 @@ export class OverviewComponent implements OnInit, OnDestroy {
         this.toolbarService.setTemplate(this.toolbarTemplate);
         // Initialize expandedRows as an empty object
         this.expandedRows = {};
-
-        this.route.queryParams.subscribe((params) => {
-            const toastType = params['toast'];
-            const gameName = params['game'];
-
-            if (toastType && gameName) {
-                let message = '';
-                let summary = '';
-
-                if (toastType === 'created') {
-                    summary = 'Saved!';
-                    message = `${gameName} successfully finished!`;
-                } else if (toastType === 'updated') {
-                    summary = 'Updated!';
-                    message = `${gameName} successfully updated.`;
-                } else if (toastType === 'deleted') {
-                    summary = 'Deleted!';
-                    message = `${gameName} has been deleted.`;
-                }
-
-                if (message) {
-                    setTimeout(() => this.toast.success(summary, message), 0);
-
-                    this.router.navigate([], {
-                        queryParams: { toast: null, game: null },
-                        queryParamsHandling: 'merge'
-                    });
-                }
-            }
-        });
 
         const username = this.dataService.loginService.getUsername();
         if (!username) return;

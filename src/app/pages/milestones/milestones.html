@@ -1,0 +1,71 @@
+@if (items(); as list) {
+    <header>
+        <div class="ring" [style.--share]="100 * earned() / list.length + '%'">
+            <i class="bi bi-trophy-fill"></i>
+        </div>
+        <div class="summary">
+            <h1>{{ 'topbar.milestones' | translate }}</h1>
+            <strong>{{ earned() }} <span>/ {{ list.length }}</span></strong>
+            {{ 'milestones.earned' | translate }}
+        </div>
+        @if (closest(); as next) {
+            <div class="next">
+                <small>{{ 'milestones.closest' | translate }}</small>
+                <div><b>{{ 'milestones.names.' + next.id | translate }}</b> {{ next.progress }} / {{ next.target }}</div>
+                <progress [attr.aria-label]="'milestones.names.' + next.id | translate" [value]="next.progress" [max]="next.target"></progress>
+                {{ 'milestones.rules.' + (next.rule ?? next.metric) | translate: {n:next.target} }}
+            </div>
+        } @else {
+            <b>{{ 'milestones.complete' | translate }}</b>
+        }
+    </header>
+    <p>{{ 'milestones.hint' | translate }}</p>
+    <div class="tools">
+        <div class="filters">
+            @for (key of filters; track key) {
+                <button (click)="filter.set(key)" [attr.aria-pressed]="filter() === key">{{ 'milestones.' + key | translate }}</button>
+            }
+        </div>
+        <select #groupSelect [attr.aria-label]="'milestones.category' | translate" [value]="category()" (change)="category.set(groupSelect.value)">
+            <option value="any">{{ 'milestones.any' | translate }}</option>
+            @for (group of groups; track group) {
+                <option [value]="group">{{ 'milestones.' + group | translate }}</option>
+            }
+        </select>
+    </div>
+    @for (section of sections(); track section.group) {
+        <section>
+            <h2>{{ 'milestones.' + section.group | translate }} <small>{{ section.earned }} / {{ section.total }}</small></h2>
+            <div class="cards">
+                @for (item of section.visible; track item.id) {
+                    <article [class.earned]="item.unlocked" [attr.data-id]="item.id">
+                        <div class="emblem" aria-hidden="true">
+                            <i [class]="'bi bi-' + item.icon"></i>
+                            @if (item.target > 1) { <b>{{ item.target }}</b> }
+                        </div>
+                        <div class="info">
+                            <h3>{{ 'milestones.names.' + item.id | translate }}</h3>
+                            {{ 'milestones.rules.' + (item.rule ?? item.metric) | translate: {n:item.target} }}
+                        </div>
+                        <div class="status">
+                            @if (item.unlocked) {
+                                <i class="bi bi-check-circle-fill"></i>{{ 'milestones.earned' | translate }}
+                                @if (item.unlockedOn) {
+                                    <time [attr.datetime]="item.unlockedOn">{{ date().format(parseDate(item.unlockedOn)) }}</time>
+                                }
+                            } @else {
+                                <i class="bi bi-lock-fill" [attr.aria-label]="'milestones.locked' | translate"></i>
+                                <progress [value]="item.progress" [max]="item.target" [attr.aria-label]="'milestones.names.' + item.id | translate"></progress>
+                                <b>{{ item.progress }} / {{ item.target }}</b>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+        </section>
+    } @empty {
+        <div class="empty">{{ 'milestones.empty' | translate }} <button (click)="filter.set('all'); category.set('any')">{{ 'milestones.reset' | translate }}</button></div>
+    }
+} @else {
+    <div class="empty" role="status"><i class="pi pi-spin pi-spinner"></i></div>
+}
