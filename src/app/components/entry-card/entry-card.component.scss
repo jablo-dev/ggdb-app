@@ -84,8 +84,9 @@
         0 4px 6px -2px rgba(0, 0, 0, 0.05);
 
     .back-header {
-        background: var(--surface-100);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        background: var(--wash);
+        border-bottom: 1px solid var(--edge);
+        padding-block: 5px;
 
         .back-title {
             color: var(--text-color);
@@ -123,13 +124,20 @@
     }
 
     .back-content {
-        padding-top: 0.5rem;
+        padding-block: 4px;
+    }
+
+    .subscore-grid {
+        height: 100%;
+        grid-template-rows: repeat(5, minmax(0, 1fr));
+        row-gap: 1px;
     }
 
     .subscore-row {
         color: var(--text-color);
-        padding: 0.15rem 0;
-        border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+        gap: 5px;
+        line-height: 1;
+        border-bottom: 1px solid var(--edge);
 
         .subscore-label {
             opacity: 0.85;
@@ -137,8 +145,9 @@
     }
 
     .back-footer {
-        border-top: 1px solid rgba(255, 255, 255, 0.08);
-        background: var(--surface-100);
+        border-top: 1px solid var(--edge);
+        background: var(--wash);
+        padding-block: 4px;
 
         .tier-badge {
             display: inline-flex;
@@ -163,17 +172,12 @@
 
 .entry-card-container {
     --edge: color-mix(in srgb, var(--text-color) 11%, transparent);
+    --wash: color-mix(in srgb, var(--primary-color) 9%, transparent);
     background: linear-gradient(120deg, color-mix(in srgb, var(--primary-color) 5%, var(--surface-card)), var(--surface-card) 64%);
     border: 1px solid var(--edge);
     border-radius: 16px;
     box-shadow: 0 4px 14px #0000000a;
-    transition: border-color .2s, box-shadow .2s;
     height: 180px;
-
-    &:hover {
-        border-color: color-mix(in srgb, var(--primary-color) 60%, transparent);
-        box-shadow: 0 6px 20px color-mix(in srgb, var(--primary-color) 10%, transparent);
-    }
 
     &::after {
         content: '';
@@ -212,7 +216,8 @@
         display: flex;
         flex-direction: column;
         position: relative;
-        padding-top: 3.5rem !important;
+        padding-top: 3.35rem !important;
+        padding-bottom: 10px;
         z-index: 1;
     }
 
@@ -226,16 +231,23 @@
         z-index: 5;
         border-radius: 10px;
         font-variant-numeric: tabular-nums;
+        box-shadow: inset 0 1px 0 #ffffff20;
+        transition: box-shadow .2s;
         background: color-mix(in srgb, var(--primary-color) 14%, var(--surface-card));
         border: 1px solid color-mix(in srgb, var(--primary-color) 20%, transparent);
     }
 
+    &:hover .score-badge {
+        box-shadow: inset 0 1px 0 #ffffff30, 0 0 14px color-mix(in srgb, var(--primary-color) 20%, transparent);
+    }
+
     .playtime-badge {
         color: var(--text-color);
-        background: var(--surface-card);
+        background: var(--wash);
         border: 1px solid var(--edge);
         border-radius: 8px;
         white-space: nowrap;
+        .pi { color: var(--primary-color); }
     }
 
     .title-badge {
@@ -257,6 +269,10 @@
 
     .cover-image-container {
         border-right: 1px solid rgba(255, 255, 255, 0.1);
+
+        .cover-overlay {
+            background-image: linear-gradient(110deg, transparent 55%, var(--wash));
+        }
         overflow: hidden;
         width: 135px; // 180px * 3/4
         height: 100%;
@@ -309,44 +325,17 @@
             gap: 0.25rem;
         }
 
-        .date-section {
+        :is(.date-section, .platform-section, .completion-section, .replay-section) {
             color: var(--text-color);
-            font-size: 0.875rem;
-
-            .pi-calendar {
-                color: var(--primary-color);
-            }
+            font-size: .875rem;
         }
 
-        .platform-section {
-            color: var(--text-color);
-            font-size: 0.875rem;
-
-            .platform-icon {
-                color: var(--primary-color);
-                font-size: 0.875rem;
-            }
+        :is(.pi-calendar, .platform-icon, .pi-refresh) {
+            color: var(--primary-color);
         }
 
-        .completion-section {
-            color: var(--text-color);
-            font-size: 0.875rem;
-
-            .pi-check {
-                color: var(--primary-color);
-            }
-        }
-
-        .replay-section {
-            color: var(--text-color);
-            font-size: 0.875rem;
-
-            .pi-refresh {
-                color: var(--primary-color);
-            }
-        }
+        .platform-icon { font-size: .875rem; }
     }
-
     .note-section {
         color: var(--text-color-secondary);
         font-size: 0.875rem;
@@ -437,7 +426,7 @@
         }
 
         .info-grid-section {
-            display: flex; // Show info grid on very small screens as requested
+            display: flex;
             flex-direction: column;
             gap: 0.25rem;
             margin-bottom: 0.25rem;
@@ -450,5 +439,28 @@
         .note-section {
             display: none; // Hide note on very small screens to give space to location/finishDate
         }
+    }
+}
+
+.card-footer {
+    container-type: inline-size;
+    margin-top: auto;
+    min-height: 26px;
+    flex-shrink: 0;
+    > span {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+@container (max-width: 200px) {
+    .card-footer > span {
+        padding-inline: 4px;
+        height: auto;
+        white-space: normal;
+        text-align: center;
+        line-height: 1.15;
+        letter-spacing: 0;
+        font-size: 9px;
     }
 }

@@ -36,8 +36,6 @@
             {{ score }}
         </div>
 
-        <!-- Playtime Badge (moved to bottom right) -->
-
         <div
             class="title-badge absolute top-0 left-0"
             [ngClass]="{
@@ -102,8 +100,7 @@
                 </div>
             </div>
 
-            <!-- Bottom-right corner: {type} {favorite} {playtime} -->
-            <div class="absolute bottom-3 right-3 flex items-center gap-2">
+            <div class="card-footer flex items-center justify-end gap-2">
                 <!-- Type Badge -->
                 <span *ngIf="gameRecord?.type && gameRecord?.type !== 'Full Release' && gameRecord?.type !== 'FULL'" class="px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 text-[10px] font-bold uppercase tracking-wider shadow-sm">
                     {{ gameRecord?.type }}
