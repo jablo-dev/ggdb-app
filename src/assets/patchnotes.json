@@ -1,5 +1,15 @@
 [
     {
+        "version": "4.5.0",
+        "date": "2026-12-27",
+        "major": true,
+        "changes": [
+            "Explore the redesigned Dashboard with an activity calendar, gaming streaks, personal records and a breakdown of your medals. Enable time tracking to see playtime insights, too.",
+            "Unlock achievements in the new Milestones section. Your past playthroughs count, and you'll get a notification when you earn a new achievement.",
+            "Enjoy a fresh look across the app, from Playthroughs and Backlog to game forms and notifications. High scores now light up with animated flames in your profile accent color."
+        ]
+    },
+    {
         "version": "4.4.0",
         "date": "2026-06-22",
         "major": true,

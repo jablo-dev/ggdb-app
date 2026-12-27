@@ -1,223 +1,163 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
-import { CommonModule } from '@angular/common';
+﻿import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { LayoutService } from '../../layout/service/layout.service';
+import { GameRecord } from '../../models/record.model';
 import { DataService } from '../../service/data.service';
-import { GameRecord } from '../../models/record.model'
-import { GameCompletionChartComponent } from '../../components/game-completion-chart/game-completion-chart.component';
-import { MedalPieChartComponent } from '../../components/medal-pie-chart/medal-pie-chart.component';
-import { StatService } from '../../service/stat.service';
-import { VersionService } from '../../service/version.service';
+import { DataDisplayService } from '../../service/data-display.service';
+import { GamingInsights } from './gaming-insights';
+
+const categories = ['Gameplay', 'Presentation', 'Narrative', 'Sound', 'Content', 'Pacing', 'Balance', 'Quality', 'UIUX', 'Impression'] as const;
+
+function average(values: number[]) {
+    return values.length ? Math.round((values.reduce((sum, n) => sum + n, 0) * 10) / values.length) / 10 : null;
+}
+
+const medalMinimum = { gold: 95, silver: 90, bronze: 85 } as const;
+
+function summarize(games: { score: number }[]) {
+    const scores = games.map((g) => g.score).filter((n) => n > 0);
+    return {
+        count: games.length,
+        average: average(scores),
+        rated: scores.length,
+        gold: scores.filter((n) => n >= medalMinimum.gold).length,
+        silver: scores.filter((n) => n >= medalMinimum.silver && n < medalMinimum.gold).length,
+        bronze: scores.filter((n) => n >= medalMinimum.bronze && n < medalMinimum.silver).length,
+        lower: scores.filter((n) => n < medalMinimum.bronze).length
+    };
+}
 
 @Component({
     selector: 'app-dashboard',
-    standalone: true,
-    providers: [StatService],
-    imports: [CommonModule, GameCompletionChartComponent, MedalPieChartComponent, TranslatePipe],
-    templateUrl: 'dashboard.html'
+    imports: [RouterLink, TranslatePipe, GamingInsights],
+    templateUrl: './dashboard.html',
+    styleUrl: './dashboard.scss'
 })
-export class Dashboard implements OnInit {
-    statService: StatService = inject(StatService);
-    username: string = '';
-    records: GameRecord[] = [];
-    bestGame: { name: string, score: number } | null = null;
-    version: string;
+export class Dashboard {
+    private readonly data = inject(DataService);
+    readonly display = inject(DataDisplayService);
+    readonly layout = inject(LayoutService);
+    readonly translate = inject(TranslateService);
+    readonly currentYear = new Date().getFullYear();
+    readonly records = signal<GameRecord[] | null>(null);
+    readonly year = signal(0);
+    readonly metric = signal<'count' | 'average'>('count');
+    readonly expanded = signal(false);
 
-    constructor(
-        private dataService: DataService,
-        private versionService: VersionService
-    ) {
-        this.version = this.versionService.getVersion();
-    }
-
-    ngOnInit(): void {
-        this.username = this.dataService.getUsername();
-        this.dataService.getAllRecords(this.username).subscribe((records: GameRecord[]) => {
-            this.records = records.filter(r => r.backlogItem !== 1);
-            this.bestGame = this.getHighestRatedGame();
+    constructor() {
+        this.data.getAllRecords(this.data.getUsername()).subscribe((response) => {
+            this.records.set(Object.values(response).filter((r) => Number(r.backlogItem) !== 1 && Number(r.canceled) !== 1));
         });
     }
 
-    getCurrentYear(): number {
-        return new Date().getFullYear();
-    }
+    readonly games = computed(() =>
+        (this.records() ?? []).map((record) => {
+            const date = new Date(record.finishDate || NaN);
+            return {
+                record,
+                score: this.display.getTotalScore(record),
+                year: date.getUTCFullYear(),
+                month: date.getUTCMonth(),
+                time: date.getTime() || 0
+            };
+        })
+    );
 
-    getPreviousYear(): number {
-        return new Date().getFullYear() - 1;
-    }
+    readonly history = computed(() => {
+        const years = new Set([
+            this.currentYear,
+            this.currentYear - 1,
+            ...this.games()
+                .map((g) => g.year)
+                .filter(Boolean)
+        ]);
+        return [...years]
+            .sort((a, b) => b - a)
+            .map((year) => ({
+                year,
+                ...summarize(this.games().filter((g) => g.year === year))
+            }));
+    });
 
-    countAllRecords(): number {
-        return this.records.length;
-    }
-
-    countRecordsPerYear(year: number): number {
-        let count = 0;
-        this.records.map((record: GameRecord) => {
-            if (new Date(record.finishDate).getFullYear() === year) {
-                count++;
-            }
-        });
-        return count;
-    }
-
-    getHighestRatedGame(): { name: string, score: number } | null {
-        if (!this.records.length) return null;
-
-        let maxScore = -1;
-        let bestGames: GameRecord[] = [];
-
-        for (const record of this.records) {
-            const totalScore = this.statService.getTotalScore(record);
-
-            if (totalScore > maxScore) {
-                maxScore = totalScore;
-                bestGames = [record];
-            } else if (totalScore === maxScore) {
-                bestGames.push(record);
-            }
+    readonly stats = computed(() => {
+        const games = this.games().filter((g) => !this.year() || g.year === this.year());
+        const summary = summarize(games);
+        const platforms = new Map<string, number>();
+        for (const { record } of games) {
+            if (record.location) platforms.set(record.location, (platforms.get(record.location) ?? 0) + 1);
         }
+        const minutes = games.reduce((sum, g) => sum + (+g.record.playtime || 0), 0);
+        const months = Array.from({ length: 12 }, (_, month) => ({
+            month,
+            ...summarize(games.filter((g) => g.month === month))
+        }));
+        return {
+            ...summary,
+            months,
+            peak: months.reduce((a, b) => (a.count >= b.count ? a : b)),
+            favorites: games.filter((g) => +g.record.fav === 1).length,
+            replays: games.filter((g) => +g.record.replay === 1).length,
+            time: minutes < 60 ? minutes + ' min' : Math.round(minutes / 6) / 10 + ' h',
+            platforms: [...platforms].sort((a, b) => b[1] - a[1]),
+            top: games
+                .filter((g) => g.score)
+                .sort((a, b) => b.score - a.score || b.time - a.time)
+                .slice(0, 5),
+            categories: categories
+                .map((name) => ({
+                    label: 'entry_card.score_' + name.toLowerCase(),
+                    value: average(games.map((g) => Number(g.record[`score${name}`])).filter((n) => n > 0))
+                }))
+                .sort((a, b) => (b.value ?? 0) - (a.value ?? 0)),
+            medals: [
+                { label: 'entry_card.tier_gold', range: `${medalMinimum.gold}–100`, value: summary.gold },
+                { label: 'entry_card.tier_silver', range: `${medalMinimum.silver}–${medalMinimum.gold - 1}`, value: summary.silver },
+                { label: 'entry_card.tier_bronze', range: `${medalMinimum.bronze}–${medalMinimum.silver - 1}`, value: summary.bronze },
+                { label: 'dashboard.lower', range: `< ${medalMinimum.bronze}`, value: summary.lower }
+            ]
+        };
+    });
 
-        bestGames.sort((a, b) => new Date(b.finishDate).getTime() - new Date(a.finishDate).getTime());
-        const bestGame = bestGames[0];
-        return { name: bestGame?.name || '', score: this.statService.getTotalScore(bestGame) };
-    }
+    readonly medalChart = computed(() => {
+        const { medals, rated, lower } = this.stats();
+        if (!rated) return null;
 
-    getAverageRatingForYear(year: number): number {
-        const yearRecords = this.records.filter(record =>
-            new Date(record.finishDate).getFullYear() === year
-        );
-
-        if (yearRecords.length === 0) return 0;
-
-        const totalScore = yearRecords.reduce((sum, record) =>
-            sum + this.statService.getTotalScore(record), 0
-        );
-
-        return Math.round(totalScore / yearRecords.length);
-    }
-
-    getCurrentYearAverageRating(): number {
-        return this.getAverageRatingForYear(this.getCurrentYear());
-    }
-
-    getLastYearAverageRating(): number {
-        return this.getAverageRatingForYear(this.getPreviousYear());
-    }
-
-    getYearWithHighestAverage(): { year: number, average: number } {
-        if (!this.records.length) return { year: 0, average: 0 };
-
-        const yearAverages = new Map<number, { total: number, count: number }>();
-
-        // Calculate totals and counts for each year
-        this.records.forEach(record => {
-            const year = new Date(record.finishDate).getFullYear();
-            const score = this.statService.getTotalScore(record);
-
-            if (!yearAverages.has(year)) {
-                yearAverages.set(year, { total: 0, count: 0 });
-            }
-
-            const yearData = yearAverages.get(year)!;
-            yearData.total += score;
-            yearData.count += 1;
+        const percent = new Intl.NumberFormat(this.translate.currentLang() || 'en', { style: 'percent', maximumFractionDigits: 1 });
+        let total = 0;
+        const slices = medals.map(({ label, value }, i) => {
+            const start = total / rated;
+            total += value;
+            const color = `var(--slice-${i})`;
+            return { label, color, share: percent.format(value / rated), stop: `${color} ${start}turn ${total / rated}turn` };
         });
+        return {
+            slices,
+            fill: `conic-gradient(${slices.map(slice => slice.stop).join(', ')})`,
+            awarded: percent.format((rated - lower) / rated)
+        };
+    });
 
-        let bestYear = 0;
-        let bestAverage = 0;
+    readonly chart = computed(() => {
+        const metric = this.metric();
+        const points = this.year()
+            ? this.stats().months.map((m) => ({ label: this.months()[m.month], value: m[metric] }))
+            : this.history()
+                  .slice()
+                  .reverse()
+                  .map((y) => ({ label: String(y.year), value: y[metric] }));
+        const max = metric === 'average' ? 100 : Math.max(1, ...points.map((p) => p.value ?? 0));
+        return points.map((p) => ({ ...p, height: ((p.value ?? 0) * 100) / max }));
+    });
 
-        yearAverages.forEach((data, year) => {
-            const average = Math.round(data.total / data.count);
-            if (average > bestAverage) {
-                bestAverage = average;
-                bestYear = year;
-            }
-        });
+    readonly months = computed(() => {
+        const format = new Intl.DateTimeFormat(this.translate.currentLang() || 'en', { month: 'short' });
+        return Array.from({ length: 12 }, (_, i) => format.format(new Date(2020, i, 1)));
+    });
 
-        return { year: bestYear, average: bestAverage };
-    }
-
-    getAverageScore(): number {
-        if (!this.records.length) return 0;
-        const totalScore = this.records.reduce((sum, record) => sum + this.statService.getTotalScore(record), 0);
-        return Math.round(totalScore / this.records.length);
-    }
-
-    getMostPlayedLocation(): string {
-        if (!this.records.length) return 'N/A';
-        const locations = new Map<string, number>();
-        this.records.forEach(r => {
-            const loc = r.location || 'Unknown';
-            locations.set(loc, (locations.get(loc) || 0) + 1);
-        });
-        let mostPlayed = 'N/A';
-        let maxCount = 0;
-        locations.forEach((count, loc) => {
-            if (count > maxCount) {
-                maxCount = count;
-                mostPlayed = loc;
-            }
-        });
-        return mostPlayed;
-    }
-
-    getCompletionRate(): number {
-        if (!this.records.length) return 0;
-        // Assuming status 'Completed' means finished. Adjust if needed.
-        const completed = this.records.filter(r => r.status === 'Completed').length;
-        return Math.round((completed / this.records.length) * 100);
-    }
-
-    getStrongestMonth(): string {
-        if (!this.records.length) return 'N/A';
-        const months = new Map<number, number>();
-        this.records.forEach(r => {
-            const date = new Date(r.finishDate);
-            const month = date.getMonth();
-            months.set(month, (months.get(month) || 0) + 1);
-        });
-
-        let strongestMonth = -1;
-        let maxCount = 0;
-        months.forEach((count, month) => {
-            if (count > maxCount) {
-                maxCount = count;
-                strongestMonth = month;
-            }
-        });
-
-        if (strongestMonth === -1) return 'N/A';
-        const monthNames = ["January", "February", "March", "April", "May", "June",
-            "July", "August", "September", "October", "November", "December"
-        ];
-        return monthNames[strongestMonth];
-    }
-
-    getYearWithMostMedals(type: 'gold' | 'silver'): { year: number, count: number } {
-        if (!this.records.length) return { year: 0, count: 0 };
-        const yearCounts = new Map<number, number>();
-
-        this.records.forEach(r => {
-            const score = this.statService.getTotalScore(r);
-            const year = new Date(r.finishDate).getFullYear();
-            let isMedal = false;
-            if (type === 'gold' && score >= 90) isMedal = true;
-            if (type === 'silver' && score >= 85 && score < 90) isMedal = true;
-
-            if (isMedal) {
-                yearCounts.set(year, (yearCounts.get(year) || 0) + 1);
-            }
-        });
-
-        let bestYear = 0;
-        let maxCount = 0;
-        yearCounts.forEach((count, year) => {
-            if (count > maxCount) {
-                maxCount = count;
-                bestYear = year;
-            }
-        });
-
-        return { year: bestYear, count: maxCount };
-    }
+    readonly peaks = computed(() => {
+        const years = this.history();
+        const best = (key: 'average' | 'gold' | 'silver' | 'bronze' | 'count') => years.reduce((a, b) => ((a[key] ?? 0) >= (b[key] ?? 0) ? a : b)).year;
+        return { average: best('average'), gold: best('gold'), silver: best('silver'), bronze: best('bronze'), count: best('count') };
+    });
 }
-

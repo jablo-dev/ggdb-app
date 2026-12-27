@@ -20,6 +20,7 @@ export const appRoutes: Routes = [
             { path: '', component: Dashboard },
             { path: 'overview', component: OverviewComponent },
             { path: 'backlog', component: BacklogComponent },
+            { path: 'milestones', loadComponent: () => import('./app/pages/milestones/milestones').then(m => m.Milestones) },
             { path: 'detail', component: DetailComponent },
             { path: 'profile', component: ProfileComponent },
             { path: 'admin', component: AdminComponent, canActivate: [adminGuard] },

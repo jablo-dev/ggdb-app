@@ -7,8 +7,7 @@ import { CardModule } from 'primeng/card';
 import { EntryCardComponent } from '../../components/entry-card/entry-card.component';
 import { YearlyLineBreakComponent } from '../../components/yearly-line-break/yearly-line-break.component';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
-import { ToastService } from '../../service/toast.service';
+import { Router } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { InputText } from 'primeng/inputtext';
 import { IconField } from 'primeng/iconfield';
@@ -48,8 +47,6 @@ export class OverviewComponent implements OnInit, OnDestroy {
     @ViewChild('toolbarTemplate', { static: true }) toolbarTemplate!: TemplateRef<any>;
 
     private readonly dataService = inject(DataService);
-    private readonly route = inject(ActivatedRoute);
-    private readonly toast = inject(ToastService);
     private readonly router = inject(Router);
     private readonly loadingService = inject(LoadingService);
     private readonly scrollService = inject(ScrollService);
@@ -60,6 +57,7 @@ export class OverviewComponent implements OnInit, OnDestroy {
     visibleTableRecords: GameRecordGroup[] = [];
     visibleCardRecords: GameRecordGroup[] = [];
     allRecords: GameRecord[] = [];
+    loaded = false;
     showLegend = false;
     displayMode: 'Cards' | 'Table' | 'Timeline' = 'Cards';
     expandedRows: { [id: number]: boolean } = {};
@@ -139,7 +137,7 @@ export class OverviewComponent implements OnInit, OnDestroy {
 
     get selectedFiltersLabel(): string {
         if (!this.selectedFilters || this.selectedFilters.length === 0) {
-            return 'Filter';
+            return this.translate.instant('overview.filter');
         }
 
         // Use the order from filterOptions to find the first selected one
@@ -147,7 +145,8 @@ export class OverviewComponent implements OnInit, OnDestroy {
             this.selectedFilters.includes(option.value)
         );
 
-        const label = firstSelectedOption ? firstSelectedOption.label : 'Filter';
+        if (this.selectedFilters.length === this.filterOptions.length) return this.translate.instant('milestones.all');
+        const label = firstSelectedOption ? firstSelectedOption.label : this.translate.instant('overview.filter');
 
         if (this.selectedFilters.length > 1) {
             return `${label} (+${this.selectedFilters.length - 1})`;
@@ -203,41 +202,12 @@ export class OverviewComponent implements OnInit, OnDestroy {
         // Initialize expandedRows as an empty object
         this.expandedRows = {};
 
-        this.route.queryParams.subscribe((params) => {
-            const toastType = params['toast'];
-            const gameName = params['game'];
-
-            if (toastType && gameName) {
-                let message = '';
-                let summary = '';
-
-                if (toastType === 'created') {
-                    summary = 'Saved!';
-                    message = `${gameName} successfully finished!`;
-                } else if (toastType === 'updated') {
-                    summary = 'Updated!';
-                    message = `${gameName} successfully updated.`;
-                } else if (toastType === 'deleted') {
-                    summary = 'Deleted!';
-                    message = `${gameName} has been deleted.`;
-                }
-
-                if (message) {
-                    setTimeout(() => this.toast.success(summary, message), 0);
-
-                    this.router.navigate([], {
-                        queryParams: { toast: null, game: null },
-                        queryParamsHandling: 'merge'
-                    });
-                }
-            }
-        });
-
         const username = this.dataService.loginService.getUsername();
         if (!username) return;
 
         this.dataService.getAllRecords(username).subscribe((records) => {
-            this.allRecords = records;
+            this.allRecords = Object.values(records);
+            this.loaded = true;
             this.filterRecords();
 
             // Restore scroll position
@@ -301,7 +271,7 @@ export class OverviewComponent implements OnInit, OnDestroy {
             : this.allRecords.filter((r) => r.name.toLowerCase().includes(term));
 
         // Filter out backlog items from the overview
-        filtered = filtered.filter((r) => r.backlogItem !== 1);
+        filtered = filtered.filter((r) => Number(r.backlogItem) !== 1);
 
         const showFav = this.selectedFilters.includes('fav');
         const showCanceled = this.selectedFilters.includes('canceled');

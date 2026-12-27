@@ -1,9 +1,110 @@
+.empty-records {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    padding: 48px;
+    color: var(--text-color-secondary);
+    i {
+        font-size: 2rem;
+        color: var(--primary-color);
+    }
+}
+.record-tools input {
+    width: clamp(150px, 18vw, 300px);
+    border-radius: 11px;
+}
+.modes {
+    display: flex;
+    gap: 3px;
+    padding: 3px;
+    border-radius: 12px;
+    background: var(--surface-ground);
+    border: 1px solid var(--surface-border);
+    button {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        cursor: pointer;
+        padding: 9px 11px;
+        border-radius: 9px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        &:hover {
+            background: var(--surface-hover);
+        }
+        &[aria-pressed='true'] {
+            background: var(--primary-color);
+            color: var(--primary-contrast-color);
+        }
+    }
+}
+@media (max-width: 1120px) {
+    .modes span {
+        display: none;
+    }
+}
+@media (max-width: 860px) {
+    .record-tools {
+        gap: 8px;
+    }
+    .record-tools > div {
+        flex-wrap: nowrap;
+    }
+    .record-tools input {
+        width: 126px;
+    }
+    .record-tools ::ng-deep .p-select {
+        width: 145px;
+    }
+    .record-tools ::ng-deep .p-multiselect {
+        width: 113px;
+    }
+}
+@media (max-width: 768px) {
+    .record-tools {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .record-tools > div {
+        display: contents;
+    }
+    .record-tools > div:first-child > div {
+        grid-area: 2/1/3/3;
+    }
+    .record-tools input {
+        width: 100%;
+    }
+    .record-tools p-iconfield {
+        grid-area: 1/3;
+    }
+    .record-tools p-multiselect {
+        grid-area: 1/2;
+    }
+    .record-tools p-select,
+    .record-tools ::ng-deep :is(.p-select, .p-multiselect) {
+        width: 100%;
+        min-width: 0;
+    }
+    .modes {
+        justify-self: end;
+    }
+}
+@media (max-width: 575px) {
+    .modes {
+        display: none;
+    }
+    .record-tools > div:first-child > div {
+        grid-column: 1/-1;
+    }
+}
 .table-container {
     height: calc(100vh - 128px);
     overflow: hidden;
     width: 100%;
     position: relative;
 
+    border-radius: 16px;
+    border: 1px solid var(--surface-border);
     ::ng-deep .p-datatable {
         width: 100%;
         border: none;
@@ -39,13 +140,13 @@
         position: sticky;
         top: 0;
         z-index: 2;
-        background: var(--surface-100) !important;
+        background: var(--surface-card) !important;
         height: auto;
         border-bottom: 2px solid var(--p-primary-color);
     }
 
     .p-datatable-thead > tr > th {
-        background: var(--surface-100) !important;
+        background: var(--surface-card) !important;
         text-transform: uppercase;
         letter-spacing: 0.05em;
         font-size: 0.75rem;
@@ -55,10 +156,10 @@
 
     .p-datatable-tbody > tr {
         background: var(--surface-ground);
-        border-bottom: 1px solid rgba(var(--p-primary-color), 0.1);
+        border-bottom: 1px solid var(--surface-border);
 
         &:hover {
-            background: rgba(var(--p-primary-color), 0.05) !important;
+            background: color-mix(in srgb, var(--primary-color) 6%, var(--surface-card)) !important;
         }
     }
 

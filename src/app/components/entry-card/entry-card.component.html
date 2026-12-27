@@ -33,26 +33,16 @@
                 'color': 'var(--text-color)'
             }"
         >
-            <i
-                *ngIf="display.isTierScore(score)"
-                class="text-lg mr-1"
-                [ngStyle]="{
-                    'color': '#000'
-                }"
-            ></i>
             {{ score }}
         </div>
 
-        <!-- Playtime Badge (moved to bottom right) -->
-
         <div
-            class="title-badge absolute top-0 left-0 px-3 py-2 font-bold text-lg"
+            class="title-badge absolute top-0 left-0"
             [ngClass]="{
-                'no-border': gameRecord?.cover && !imageError,
                 'long-title': (gameRecord?.name?.length ?? 0) > 25
             }"
         >
-            <span>{{ gameRecord?.name }}</span>
+            <span [title]="gameRecord?.name">{{ gameRecord?.name }}</span>
         </div>
         <div class="card-content h-full p-4 relative flex-grow overflow-hidden flex flex-col justify-between">
             <div class="info-grid-section mb-1 grid grid-cols-2 gap-4 min-v-mobile:grid-cols-1 min-v-mobile:gap-1">
@@ -110,8 +100,7 @@
                 </div>
             </div>
 
-            <!-- Bottom-right corner: {type} {favorite} {playtime} -->
-            <div class="absolute bottom-3 right-3 flex items-center gap-2">
+            <div class="card-footer flex items-center justify-end gap-2">
                 <!-- Type Badge -->
                 <span *ngIf="gameRecord?.type && gameRecord?.type !== 'Full Release' && gameRecord?.type !== 'FULL'" class="px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 text-[10px] font-bold uppercase tracking-wider shadow-sm">
                     {{ gameRecord?.type }}

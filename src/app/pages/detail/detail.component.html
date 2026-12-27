@@ -1,7 +1,7 @@
 <ng-template #toolbarTemplate>
-    <div class="flex items-center justify-between w-full">
+    <div *ngIf="form" class="detail-tools">
         <!-- Left: Buttons -->
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="actions">
             <!-- Return -->
             <button
                 *ngIf="!formEditable || !form.get('id')?.value"
@@ -9,6 +9,7 @@
                 type="button"
                 icon="pi pi-arrow-left"
                 class="p-button-secondary"
+                [attr.aria-label]="'detail.return' | translate"
                 pTooltip="{{ 'detail.return' | translate }}"
                 tooltipPosition="top"
                 (click)="returnToOverview()"
@@ -20,11 +21,12 @@
                 pButton
                 type="button"
                 icon="pi pi-save"
+                [attr.aria-label]="'detail.save_playthrough' | translate"
                 pTooltip="{{ 'detail.save_playthrough' | translate }}"
                 tooltipPosition="top"
                 label="{{ 'detail.save' | translate }}"
                 (click)="save()"
-                [disabled]="form.invalid"
+                [disabled]="form.invalid || saving"
             ></button>
 
             <!-- Reset -->
@@ -34,6 +36,7 @@
                 type="button"
                 icon="pi pi-refresh"
                 class="p-button-secondary"
+                [attr.aria-label]="'detail.reset' | translate"
                 pTooltip="{{ 'detail.reset' | translate }}"
                 label="{{ 'detail.reset' | translate }}"
                 tooltipPosition="top"
@@ -47,6 +50,7 @@
                 type="button"
                 icon="pi pi-file-edit"
                 class="p-button-secondary"
+                [attr.aria-label]="'detail.edit' | translate"
                 pTooltip="{{ 'detail.edit' | translate }}"
                 tooltipPosition="top"
                 (click)="toggleEdit()"
@@ -57,6 +61,7 @@
                 *ngIf="!formEditable && form.get('id')?.value"
                 pButton
                 type="button"
+                [attr.aria-label]="'detail.copy_to_clipboard' | translate"
                 [icon]="isGeneratingCard ? 'pi pi-spin pi-spinner' : 'pi pi-copy'"
                 class="p-button-secondary"
                 pTooltip="{{ isGeneratingCard ? ('detail.generating_card' | translate) : ('detail.copy_to_clipboard' | translate) }}"
@@ -71,10 +76,11 @@
                 pButton
                 type="button"
                 icon="pi pi-check"
+                [attr.aria-label]="'detail.save_changes' | translate"
                 pTooltip="{{ 'detail.save_changes' | translate }}"
                 tooltipPosition="top"
                 (click)="save()"
-                [disabled]="form.invalid"
+                [disabled]="form.invalid || saving"
             ></button>
 
             <!-- Cancel -->
@@ -84,6 +90,7 @@
                 type="button"
                 icon="pi pi-times"
                 class="p-button-secondary"
+                [attr.aria-label]="'detail.cancel_editing' | translate"
                 pTooltip="{{ 'detail.cancel_editing' | translate }}"
                 tooltipPosition="top"
                 (click)="toggleEdit()"
@@ -96,6 +103,7 @@
                 type="button"
                 icon="pi pi-trash"
                 class="p-button-danger"
+                [attr.aria-label]="'detail.delete' | translate"
                 pTooltip="{{ 'detail.delete' | translate }}"
                 tooltipPosition="top"
                 (click)="confirmDelete()"
@@ -108,6 +116,7 @@
                 type="button"
                 icon="pi pi-image"
                 class="p-button-secondary"
+                [attr.aria-label]="'detail.select_cover_image' | translate"
                 pTooltip="{{ 'detail.select_cover_image' | translate }}"
                 tooltipPosition="top"
                 label="{{ 'detail.cover' | translate }}"
@@ -121,10 +130,11 @@
                 type="button"
                 icon="pi pi-check-circle"
                 class="p-button-success"
+                [attr.aria-label]="'detail.finish_game' | translate"
                 pTooltip="{{ 'detail.finish_game' | translate }}"
                 tooltipPosition="top"
                 label="{{ 'detail.finish_game_label' | translate }}"
-                (click) = "finishGame()"
+                (click)="finishGame()"
             ></button>
 
             <!-- Cancel Game -->
@@ -134,229 +144,181 @@
                 type="button"
                 icon="pi pi-times-circle"
                 class="p-button-danger"
+                [attr.aria-label]="'detail.cancel_game' | translate"
                 pTooltip="{{ 'detail.cancel_game' | translate }}"
                 tooltipPosition="top"
                 label="{{ 'detail.cancel_game_label' | translate }}"
-                (click) = "cancelGame()"
+                (click)="cancelGame()"
             ></button>
         </div>
-
-        <!-- Right: Final score preview -->
-        <div class="flex items-center gap-3" *ngIf="!form.get('backlogItem')?.value">
-            <!-- Label -->
-            <label class="font-semibold opacity-80 whitespace-nowrap hidden sm:inline">{{ 'detail.score_preview' | translate }}</label>
-
-            <!-- Progress bar -->
-            <div class="relative w-24 sm:w-32 md:w-48 h-2 bg-gray-700 rounded-full overflow-hidden">
-                <div
-                    class="absolute top-0 left-0 h-full bg-[var(--primary-color)] transition-all duration-300"
-                    [style.width.%]="totalScore"
-                ></div>
+        <div class="preview" *ngIf="!form.get('backlogItem')?.value">
+            @let score = totalScore;
+            <i class="bi bi-trophy-fill" aria-hidden="true"></i>
+            <div class="track" [style.--score]="score >= 70 ? score / 10 : 0" aria-hidden="true">
+                <div [style.width.%]="score">
+                    <canvas *ngIf="score >= 70" [scoreFlames]="score / 10"></canvas>
+                </div>
             </div>
-
-            <!-- Score value -->
-            <div class="font-semibold whitespace-nowrap text-right">
-                {{ totalScore }}/100
-            </div>
+            <output [attr.aria-label]="'detail.score_preview' | translate"><strong>{{ score }}<small>/100</small></strong></output>
         </div>
     </div>
 </ng-template>
-
-<div class="p-4">
-    <div class="max-w-none mx-auto">
-        <div class="pt-2">
-            <div class="max-w-none mx-auto">
-    <div class="mb-4"></div>
-
-    <!-- Form section -->
-    <form *ngIf="form" [formGroup]="form">
-        <div class="flex flex-col gap-4 mt-2">
-            <!-- Top Section: Record Info and Playtime Tracker -->
-            <div class="flex flex-col lg:flex-row gap-4">
-                <!-- Record Info -->
-                <div [ngClass]="playtimeEnabled ? 'w-full lg:w-[70%]' : 'w-full'">
-                    <p-fieldset legend="{{ 'detail.record_information' | translate }}">
-                        <div class="flex flex-col lg:flex-row gap-6">
-                            <!-- Left side: Main Fields -->
-                            <div class="flex-grow flex flex-col gap-4">
-                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                    <div class="flex flex-col gap-1">
-                                        <label for="name" class="text-sm font-medium flex items-center gap-1">{{ 'detail.name' | translate }} <i class="pi pi-asterisk text-primary text-[6px]"></i></label>
-                                        <p-autoComplete
-                                            id="name"
-                                            formControlName="name"
-                                            [suggestions]="gameSuggestions"
-                                            (completeMethod)="searchGames($event)"
-                                            field="name"
-                                            [optionValue]="'name'"
-                                            [fluid]="true"
-                                            appendTo="body"
-                                            [delay]="300"
-                                            [minLength]="2"
-                                        ></p-autoComplete>
-                                    </div>
-                                    <div class="flex flex-col gap-1">
-                                        <label for="type" class="text-sm font-medium flex items-center gap-1">{{ 'detail.type' | translate }} <i class="pi pi-asterisk text-primary text-[6px]"></i></label>
-                                        <p-select id="type" formControlName="type" [options]="recordTypes" placeholder="{{ 'detail.select_type' | translate }}"></p-select>
-                                    </div>
-                                    <div class="flex flex-col gap-1">
-                                        <label for="location" class="text-sm font-medium flex items-center gap-1">{{ 'detail.location' | translate }} <i class="pi pi-asterisk text-primary text-[6px]"></i></label>
-                                        <p-select id="location" formControlName="location" [options]="locationTypes" [filter]="true" placeholder="{{ 'detail.select_location' | translate }}" optionLabel="label" optionValue="value">
-                                            <ng-template pTemplate="selectedItem" let-selectedOption>
-                                                <div class="flex items-center gap-2" *ngIf="selectedOption">
-                                                    <i [class]="dataDisplay.getPlatformIconClass(selectedOption.value)" class="text-primary"></i>
-                                                    <div>{{ selectedOption.label }}</div>
-                                                </div>
-                                            </ng-template>
-                                            <ng-template pTemplate="item" let-location>
-                                                <div class="flex items-center gap-2">
-                                                    <i [class]="dataDisplay.getPlatformIconClass(location.value)" class="text-primary"></i>
-                                                    <div>{{ location.label }}</div>
-                                                </div>
-                                            </ng-template>
-                                        </p-select>
-                                    </div>
-                                    <div class="flex flex-col gap-1" *ngIf="!form.get('backlogItem')?.value">
-                                        <label for="finishDate" class="text-sm font-medium flex items-center gap-1">{{ 'detail.finish_date' | translate }} <i class="pi pi-asterisk text-primary text-[6px]"></i></label>
-                                        <p-datepicker id="finishDate" formControlName="finishDate" showIcon class="w-full" [fluid]="true" dateFormat="dd/mm/yy"></p-datepicker>
-                                    </div>
-                                    <div class="flex flex-col gap-1 md:col-span-2">
-                                        <label for="note" class="text-sm font-medium">{{ 'detail.note' | translate }}</label>
-                                        <input id="note" pInputText formControlName="note" placeholder="{{ 'detail.add_note' | translate }}" />
-                                    </div>
-                                </div>
-
-                                <div class="flex items-center flex-wrap gap-4 mt-2">
-                                    <div class="flex flex-col gap-1 w-full max-w-[200px]" *ngIf="!form.get('backlogItem')?.value">
-                                        <label for="replayValue" class="text-sm font-medium flex items-center gap-1">{{ 'detail.replay_value' | translate }} <i class="pi pi-asterisk text-primary text-[6px]"></i></label>
-                                        <p-select
-                                            id="replayValue"
-                                            formControlName="replayValue"
-                                            [options]="replayValueOptions"
-                                            optionLabel="label"
-                                            optionValue="value"
-                                            placeholder="{{ 'detail.select_replay_value' | translate }}"
-                                        ></p-select>
-                                    </div>
-
-                                    <div class="flex flex-wrap gap-x-6 gap-y-3 pt-5">
-                                        <div class="flex items-center gap-2" *ngIf="!form.get('backlogItem')?.value">
-                                            <p-toggleSwitch formControlName="mainQuestDone"></p-toggleSwitch>
-                                            <label class="text-sm whitespace-nowrap">{{ 'detail.main_quest_finished' | translate }}</label>
-                                        </div>
-                                        <div class="flex items-center gap-2">
-                                            <p-toggleSwitch formControlName="fav"></p-toggleSwitch>
-                                            <label class="text-sm">{{ 'detail.favorite' | translate }}</label>
-                                        </div>
-                                        <div class="flex items-center gap-2">
-                                            <p-toggleSwitch formControlName="replay"></p-toggleSwitch>
-                                            <label class="text-sm">{{ 'detail.replay' | translate }}</label>
-                                        </div>
-                                        <div class="flex items-center gap-2" *ngIf="!form.get('backlogItem')?.value">
-                                            <p-toggleSwitch formControlName="canceled"></p-toggleSwitch>
-                                            <label class="text-sm">{{ 'detail.canceled' | translate }}</label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Right side: Cover -->
-                            <div class="flex flex-row gap-6">
-                                <!-- Cover Image -->
-                                <div class="flex-shrink-0" *ngIf="form.get('cover')?.value">
-                                    <img [src]="form.get('cover')?.value" class="w-24 md:w-32 rounded shadow-lg object-cover border border-white/10" style="aspect-ratio: 3/4" />
-                                </div>
-                            </div>
+<form *ngIf="form" [formGroup]="form" [class.editable]="formEditable">
+    <div class="overview" [class.tracking]="playtimeEnabled">
+        <section class="info">
+            <h2><i class="bi bi-controller"></i>{{ 'detail.record_information' | translate }}</h2>
+            <div class="details">
+                <button type="button" class="art" [class.empty]="!form.get('cover')?.value" [disabled]="!formEditable" (click)="openCoverDialog()" [attr.aria-label]="'detail.select_cover_image' | translate">
+                    <img *ngIf="form.get('cover')?.value" [src]="form.get('cover')?.value" alt="" />
+                    <i *ngIf="!form.get('cover')?.value" class="bi bi-images" aria-hidden="true"></i>
+                    <span *ngIf="formEditable"><i class="pi pi-image"></i>{{ 'detail.cover' | translate }}</span>
+                </button>
+                <div class="inputs">
+                    <div class="fields">
+                        <div class="field">
+                            <label for="input-name">{{ 'detail.name' | translate }} <b>*</b></label>
+                            <p-autoComplete
+                                id="name"
+                                inputId="input-name"
+                                formControlName="name"
+                                [suggestions]="gameSuggestions"
+                                (completeMethod)="searchGames($event)"
+                                field="name"
+                                [optionValue]="'name'"
+                                [fluid]="true"
+                                appendTo="body"
+                                [delay]="300"
+                                [minLength]="2"
+                            ></p-autoComplete>
                         </div>
-                    </p-fieldset>
-                </div>
-
-                <!-- Playtime Tracker -->
-                <div class="w-full lg:w-[30%]" *ngIf="playtimeEnabled">
-                    <p-fieldset legend="{{ 'detail.playtime_tracker' | translate }}" class="h-full">
-                        <div class="flex flex-col gap-4">
-                            <div class="flex flex-col gap-1 w-full">
-                                <label for="playtime" class="text-sm font-semibold flex items-center gap-2">
-                                    <i class="pi pi-clock text-primary"></i>
-                                    {{ 'detail.total_playtime' | translate }}
-                                </label>
-                                <div class="flex flex-col gap-4">
+                        <div class="field">
+                            <label for="input-type">{{ 'detail.type' | translate }} <b>*</b></label>
+                            <p-select id="type" inputId="input-type" formControlName="type" [options]="recordTypes" placeholder="{{ 'detail.select_type' | translate }}"></p-select>
+                        </div>
+                        <div class="field">
+                            <label for="input-location">{{ 'detail.location' | translate }} <b>*</b></label>
+                            <p-select id="location" inputId="input-location" formControlName="location" [options]="locationTypes" [filter]="true" placeholder="{{ 'detail.select_location' | translate }}" optionLabel="label" optionValue="value">
+                                <ng-template pTemplate="selectedItem" let-selectedOption>
+                                    <div class="flex items-center gap-2" *ngIf="selectedOption">
+                                        <i [class]="dataDisplay.getPlatformIconClass(selectedOption.value)" class="text-primary"></i>
+                                        <div>{{ selectedOption.label }}</div>
+                                    </div>
+                                </ng-template>
+                                <ng-template pTemplate="item" let-location>
                                     <div class="flex items-center gap-2">
-                                        <p-inputNumber id="playtime" formControlName="playtime" [min]="0" placeholder="{{ 'detail.minutes' | translate }}" class="flex-grow" suffix="{{ 'detail.minutes' | translate }}" [readonly]="!formEditable"></p-inputNumber>
-                                        <p-button
-                                            *ngIf="!formEditable"
-                                            icon="pi pi-plus"
-                                            [rounded]="true"
-                                            [text]="true"
-                                            pTooltip="{{ 'detail.add_time' | translate }}"
-                                            (click)="showPlaytimeDialog()"
-                                        ></p-button>
+                                        <i [class]="dataDisplay.getPlatformIconClass(location.value)" class="text-primary"></i>
+                                        <div>{{ location.label }}</div>
                                     </div>
-                                    <div class="text-2xl font-bold text-primary text-center py-2">
-                                        {{ formatPlaytime(form.get('playtime')?.value || 0) }}
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="flex flex-wrap gap-2 justify-center" *ngIf="formEditable">
-                                <button pButton type="button" label="+1h" class="p-button-outlined p-button-sm" (click)="addPlaytimeHours(1)"></button>
-                                <button pButton type="button" label="+5h" class="p-button-outlined p-button-sm" (click)="addPlaytimeHours(5)"></button>
-                                <button pButton type="button" label="+10h" class="p-button-outlined p-button-sm" (click)="addPlaytimeHours(10)"></button>
-                            </div>
+                                </ng-template>
+                            </p-select>
                         </div>
-                    </p-fieldset>
+                        <div class="field" *ngIf="!form.get('backlogItem')?.value">
+                            <label for="input-finishDate">{{ 'detail.finish_date' | translate }} <b>*</b></label>
+                            <p-datepicker id="finishDate" inputId="input-finishDate" formControlName="finishDate" showIcon class="w-full" [fluid]="true" dateFormat="dd/mm/yy"></p-datepicker>
+                        </div>
+                        <div class="field note">
+                            <label for="note">{{ 'detail.note' | translate }}</label>
+                            <input id="note" pInputText formControlName="note" placeholder="{{ 'detail.add_note' | translate }}" />
+                        </div>
+
+                        <div class="field" *ngIf="!form.get('backlogItem')?.value">
+                            <label for="input-replayValue">{{ 'detail.replay_value' | translate }} <b>*</b></label>
+                            <p-select
+                                id="replayValue"
+                                inputId="input-replayValue"
+                                formControlName="replayValue"
+                                [options]="replayValueOptions"
+                                optionLabel="label"
+                                optionValue="value"
+                                placeholder="{{ 'detail.select_replay_value' | translate }}"
+                            ></p-select>
+                        </div>
+                    </div>
+                    <div class="flags">
+                        <label class="flag" for="mainQuestDone" *ngIf="!form.get('backlogItem')?.value">
+                            <i class="bi bi-flag-fill"></i>{{ 'detail.main_quest_finished' | translate }}
+                            <p-toggleSwitch inputId="mainQuestDone" formControlName="mainQuestDone"></p-toggleSwitch>
+                        </label>
+                        <label class="flag" for="fav">
+                            <i class="bi bi-heart-fill"></i>{{ 'detail.favorite' | translate }}
+                            <p-toggleSwitch inputId="fav" formControlName="fav"></p-toggleSwitch>
+                        </label>
+                        <label class="flag" for="replay">
+                            <i class="bi bi-arrow-repeat"></i>{{ 'detail.replay' | translate }}
+                            <p-toggleSwitch inputId="replay" formControlName="replay"></p-toggleSwitch>
+                        </label>
+                        <label class="flag" for="canceled" *ngIf="!form.get('backlogItem')?.value">
+                            <i class="bi bi-x-circle"></i>{{ 'detail.canceled' | translate }}
+                            <p-toggleSwitch inputId="canceled" formControlName="canceled"></p-toggleSwitch>
+                        </label>
+                    </div>
                 </div>
             </div>
-
-            <!-- Score Categories - 3 per row (excluding impression) -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" *ngIf="!form.get('backlogItem')?.value">
-                <ng-container *ngFor="let field of scoreFields">
-                    <p-fieldset *ngIf="field !== 'scoreImpression'" [legend]="('detail.score_labels.' + field.replace('score', '')) | translate">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-sm opacity-80">{{ scoreFieldComments[field] }}</span>
-                            <p-toggleSwitch [formControlName]="field + 'Enabled'"></p-toggleSwitch>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <p-rating [formControlName]="field" [disabled]="!form.get(field + 'Enabled')?.value" [stars]="10"></p-rating>
-                            <span *ngIf="form.get(field + 'Enabled')?.value" class="text-sm min-w-[30px]">
-                                {{ form.get(field)?.value }}/10
-                            </span>
-                        </div>
-                    </p-fieldset>
-                </ng-container>
+        </section>
+        <section class="time" *ngIf="playtimeEnabled">
+            <h2><i class="bi bi-stopwatch"></i>{{ 'detail.playtime_tracker' | translate }}</h2>
+            <strong>{{ formatPlaytime(form.get('playtime')?.value || 0) }}</strong>
+            <label for="input-playtime">{{ 'detail.total_playtime' | translate }}</label>
+            <div class="minutes">
+                <p-inputNumber
+                    id="playtime"
+                    inputId="input-playtime"
+                    formControlName="playtime"
+                    [min]="0"
+                    placeholder="{{ 'detail.minutes' | translate }}"
+                    class="flex-grow"
+                    suffix="{{ 'detail.minutes' | translate }}"
+                    [readonly]="!formEditable"
+                ></p-inputNumber>
+                <p-button *ngIf="!formEditable" icon="pi pi-plus" [ariaLabel]="'detail.add_time' | translate" [rounded]="true" [text]="true" pTooltip="{{ 'detail.add_time' | translate }}" (click)="showPlaytimeDialog()"></p-button>
             </div>
-
-            <!-- Impression - Full Width at Bottom -->
-            <div class="w-full" *ngIf="!form.get('backlogItem')?.value">
-                <p-fieldset legend="{{ 'detail.impression' | translate }}" class="impression-fieldset">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-sm opacity-80">{{ scoreFieldComments['scoreImpression'] }}</span>
-                        <p-toggleSwitch formControlName="scoreImpressionEnabled"></p-toggleSwitch>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <p-rating formControlName="scoreImpression" [disabled]="!form.get('scoreImpressionEnabled')?.value" [stars]="10"></p-rating>
-                        <span *ngIf="form.get('scoreImpressionEnabled')?.value" class="text-sm min-w-[30px]">
-                            {{ form.get('scoreImpression')?.value }}/10
-                        </span>
-                    </div>
-                </p-fieldset>
+            <div class="increments" *ngIf="formEditable">
+                <button pButton type="button" label="+1h" class="p-button-outlined p-button-sm" (click)="addPlaytimeHours(1)"></button>
+                <button pButton type="button" label="+5h" class="p-button-outlined p-button-sm" (click)="addPlaytimeHours(5)"></button>
+                <button pButton type="button" label="+10h" class="p-button-outlined p-button-sm" (click)="addPlaytimeHours(10)"></button>
             </div>
-        </div>
-    </form>
-            </div>
-        </div>
+        </section>
     </div>
-</div>
-
+    <div class="ratings" *ngIf="!form.get('backlogItem')?.value">
+        <section *ngFor="let field of scoreFields" [class.impression]="field === 'scoreImpression'" [class.off]="!form.get(field + 'Enabled')?.value">
+            <div class="category">
+                <h2 [id]="field">
+                    <i
+                        class="bi"
+                        [ngClass]="
+                            {
+                                scoreGameplay: 'bi-joystick',
+                                scorePresentation: 'bi-palette',
+                                scoreNarrative: 'bi-book',
+                                scoreQuality: 'bi-gem',
+                                scoreSound: 'bi-soundwave',
+                                scoreContent: 'bi-box-seam',
+                                scorePacing: 'bi-speedometer2',
+                                scoreBalance: 'bi-sliders',
+                                scoreUIUX: 'bi-window-sidebar',
+                                scoreImpression: 'bi-stars'
+                            }[field]
+                        "
+                    ></i
+                    >{{ 'detail.score_labels.' + field.replace('score', '') | translate }}
+                </h2>
+                <strong *ngIf="form.get(field + 'Enabled')?.value">{{ form.get(field)?.value }}<small>/10</small></strong>
+                <p-toggleSwitch [ariaLabelledBy]="field" [formControlName]="field + 'Enabled'"></p-toggleSwitch>
+            </div>
+            <p>{{ scoreFieldComments[field] }}</p>
+            <div class="meter" [style.--score]="form.get(field)?.value || 0">
+                <div class="rail" aria-hidden="true">
+                    <div>
+                        <canvas *ngIf="form.get(field)?.value >= 7" [scoreFlames]="form.get(field)?.value"></canvas>
+                    </div>
+                </div>
+                <input *ngIf="form.get(field + 'Enabled')?.value" type="range" min="1" max="10" step="1" [attr.aria-labelledby]="field" [formControlName]="field" />
+            </div>
+        </section>
+    </div>
+</form>
 <!-- Cover Image Dialog -->
-<p-dialog
-    header="{{ 'detail.select_cover_image' | translate }}"
-    [(visible)]="coverDialogVisible"
-    [modal]="true"
-    [style]="{ width: '80vw', maxWidth: '900px' }"
-    [draggable]="false"
-    [resizable]="false"
->
+<p-dialog *ngIf="form" header="{{ 'detail.select_cover_image' | translate }}" [(visible)]="coverDialogVisible" [modal]="true" [style]="{ width: '80vw', maxWidth: '900px' }" [draggable]="false" [resizable]="false">
     <!-- Loading state -->
     <div *ngIf="coverSearchLoading" class="flex justify-center items-center py-12">
         <p-progressSpinner strokeWidth="4" [style]="{ width: '50px', height: '50px' }"></p-progressSpinner>
@@ -365,39 +327,23 @@
 
     <!-- No results -->
     <div *ngIf="!coverSearchLoading && coverResults.length === 0" class="flex justify-center items-center py-12">
-        <span class="text-sm opacity-70">{{ 'detail.no_covers_found' | translate:{name: form.get('name')?.value} }}</span>
+        <span class="text-sm opacity-70">{{ 'detail.no_covers_found' | translate: { name: form.get('name')?.value } }}</span>
     </div>
 
     <!-- Cover grid -->
     <div *ngIf="!coverSearchLoading && coverResults.length > 0" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 p-2">
-        <div
-            *ngFor="let cover of coverResults"
-            class="flex flex-col items-center gap-2 cursor-pointer rounded-lg p-2 border border-transparent hover:border-[var(--primary-color)] transition-all"
-            (click)="selectCover(cover)"
-        >
-            <img
-                [src]="'https:' + cover.url.replace('t_thumb', 't_cover_big')"
-                [alt]="cover.game_name"
-                class="w-full rounded shadow object-cover"
-                style="aspect-ratio: 3/4"
-            />
+        <div *ngFor="let cover of coverResults" class="flex flex-col items-center gap-2 cursor-pointer rounded-lg p-2 border border-transparent hover:border-[var(--primary-color)] transition-all" (click)="selectCover(cover)">
+            <img [src]="'https:' + cover.url.replace('t_thumb', 't_cover_big')" [alt]="cover.game_name" class="w-full rounded shadow object-cover" style="aspect-ratio: 3/4" />
             <span class="text-xs text-center opacity-80 line-clamp-2">{{ cover.game_name }}</span>
         </div>
     </div>
 </p-dialog>
 
 <!-- Quick Add Playtime Dialog -->
-<p-dialog
-    header="{{ 'detail.add_playtime' | translate }}"
-    [(visible)]="playtimeDialogVisible"
-    [modal]="true"
-    [style]="{ width: '350px' }"
-    [draggable]="false"
-    [resizable]="false"
->
+<p-dialog *ngIf="form" header="{{ 'detail.add_playtime' | translate }}" [(visible)]="playtimeDialogVisible" [modal]="true" [style]="{ width: '350px' }" [draggable]="false" [resizable]="false">
     <div class="flex flex-col gap-4 py-2">
         <div class="text-center text-muted-color mb-2">
-            {{ 'detail.add_hours_desc' | translate:{name: form.get('name')?.value} }}
+            {{ 'detail.add_hours_desc' | translate: { name: form.get('name')?.value } }}
         </div>
         <div class="grid grid-cols-3 gap-2">
             <button pButton type="button" label="+1h" class="p-button-outlined" (click)="quickAddAndSave(1)"></button>

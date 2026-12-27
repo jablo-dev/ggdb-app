@@ -1,6 +1,8 @@
-import { Component, OnInit, inject, TemplateRef, ViewChild, OnDestroy } from '@angular/core';
+import { Component, DestroyRef, ElementRef, OnInit, afterNextRender, inject, TemplateRef, ViewChild, OnDestroy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { ScoreFlamesDirective } from './score-flames.directive';
 
 // PrimeNG Modules
 import { InputTextModule } from 'primeng/inputtext';
@@ -9,13 +11,10 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { DatePickerModule } from 'primeng/datepicker';
 import { TextareaModule } from 'primeng/textarea';
 import { FloatLabelModule } from 'primeng/floatlabel';
-import { SliderModule } from 'primeng/slider';
 import { ButtonModule } from 'primeng/button';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
-import { Rating } from 'primeng/rating';
 import { RadioButton } from 'primeng/radiobutton';
 import { TooltipModule } from 'primeng/tooltip';
-import { FieldsetModule } from 'primeng/fieldset';
 import { DialogModule } from 'primeng/dialog';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 
@@ -27,7 +26,7 @@ import { DataService } from '../../service/data.service';
 import { GameRecord } from '../../models/record.model';
 import { ToastService } from '../../service/toast.service';
 import { ConfirmationService } from 'primeng/api';
-import { StatService } from '../../service/stat.service';
+import { MilestoneService } from '../milestones/milestone.service';
 import { Toolbar } from 'primeng/toolbar';
 import { ClipboardService } from '../../service/clipboard.service';
 import { IgdbService, IgdbCover, IgdbGame } from '../../service/igdb.service';
@@ -35,13 +34,12 @@ import { AutoComplete } from 'primeng/autocomplete';
 import { ToolbarService } from '../../service/toolbar.service';
 import { DataDisplayService } from '../../service/data-display.service';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { Subscription } from 'rxjs';
+import { finalize, map, of, Subscription, switchMap } from 'rxjs';
 
 @Component({
     selector: 'app-detail',
     standalone: true,
-    imports: [CommonModule, FormsModule, ReactiveFormsModule, InputTextModule, ToggleSwitchModule, SelectModule, InputNumberModule, DatePickerModule, TextareaModule, FloatLabelModule, SliderModule, ButtonModule, Rating, TooltipModule, FieldsetModule, DialogModule, ProgressSpinnerModule, AutoComplete, TranslatePipe],
-    providers: [StatService],
+    imports: [CommonModule, FormsModule, ReactiveFormsModule, InputTextModule, ToggleSwitchModule, SelectModule, InputNumberModule, DatePickerModule, TextareaModule, FloatLabelModule, ButtonModule, TooltipModule, DialogModule, ProgressSpinnerModule, AutoComplete, TranslatePipe, ScoreFlamesDirective],
     templateUrl: './detail.component.html',
     styleUrl: './detail.component.scss'
 })
@@ -49,7 +47,10 @@ export class DetailComponent implements OnInit, OnDestroy {
     @ViewChild('toolbarTemplate', { static: true }) toolbarTemplate!: TemplateRef<any>;
 
     private source: string | null = null;
-    statService: StatService = inject(StatService);
+    private original?: GameRecord;
+    private readonly destroyRef = inject(DestroyRef);
+    private readonly milestones = inject(MilestoneService);
+    saving = false;
     dataDisplay: DataDisplayService = inject(DataDisplayService);
     form!: FormGroup;
     formEditable = false;
@@ -114,7 +115,10 @@ export class DetailComponent implements OnInit, OnDestroy {
         private confirmationService: ConfirmationService,
         private clipboardService: ClipboardService,
         private igdbService: IgdbService
-    ) {}
+    ) {
+        const host = inject(ElementRef<HTMLElement>).nativeElement;
+        afterNextRender(() => host.closest('.layout-main')?.scrollTo(0, 0));
+    }
 
     getReplayValueLabel(value: number): string {
         const option = this.replayValueOptions.find(opt => opt.value === value);
@@ -125,22 +129,26 @@ export class DetailComponent implements OnInit, OnDestroy {
         this.updateOptions();
         this.langChangeSubscription = this.translate.onLangChange.subscribe(() => this.updateOptions());
         this.toolbarService.setTemplate(this.toolbarTemplate);
-        this.route.queryParams.subscribe((params) => {
-            const recordParam = params['record'];
-            this.source = params['source'] || null;
-            if (recordParam === 'new') {
+        this.route.queryParams.pipe(
+            switchMap(params => {
+                this.source = params['source'] || null;
+                const id = Number(params['record']);
+                if (!id) return of(null);
+                return this.dataService.getAllRecords(this.dataService.getUsername()).pipe(
+                    map(records => ({ record: Object.values(records).find(r => +r.id === id), finish: params['action'] === 'finish' }))
+                );
+            }),
+            takeUntilDestroyed(this.destroyRef)
+        ).subscribe(result => {
+            if (!result) {
                 this.formEditable = true;
                 this.initForm();
-            } else if (!isNaN(+recordParam)) {
-                const record = this.dataService.getRecords().find((r) => r.id === +recordParam);
-                if (record) {
-                    this.formEditable = false;
-                    this.initForm(record);
-                } else {
-                    console.warn('Record not found.');
-                    this.formEditable = true;
-                    this.initForm();
-                }
+            } else if (!result.record) {
+                this.returnToOverview();
+            } else {
+                this.formEditable = false;
+                this.initForm(result.record);
+                if (Number(result.record.backlogItem) === 1 && result.finish) this.finishGame();
             }
         });
     }
@@ -150,7 +158,8 @@ export class DetailComponent implements OnInit, OnDestroy {
     }
 
     initForm(record?: GameRecord): void {
-        const isBacklog = this.source === 'backlog' || record?.backlogItem === 1;
+        this.original = record;
+        const isBacklog = record ? Number(record.backlogItem) === 1 : this.source === 'backlog';
 
         this.form = this.fb.group({
             id: [record?.id ?? 0],
@@ -223,7 +232,7 @@ export class DetailComponent implements OnInit, OnDestroy {
             backlogItem: rawValue.backlogItem ? 1 : 0,
             canceled: rawValue.canceled ? 1 : 0
         };
-        return this.statService.getTotalScore(rawRecord);
+        return this.dataDisplay.getTotalScore(rawRecord);
     }
 
     toggleEdit(): void {
@@ -235,8 +244,7 @@ export class DetailComponent implements OnInit, OnDestroy {
                 this.form.get('backlogItem')?.disable();
             }
         } else {
-            this.form.disable();
-            this.initForm(this.form.value);
+            this.initForm(this.original);
         }
     }
 
@@ -262,6 +270,7 @@ export class DetailComponent implements OnInit, OnDestroy {
     }
 
     save(): void {
+        if (this.saving) return;
         if (this.form.invalid) {
             this.form.markAllAsTouched();
             return;
@@ -305,19 +314,30 @@ export class DetailComponent implements OnInit, OnDestroy {
 
         const isUpdate = raw.id && raw.id > 0;
         const request$ = isUpdate ? this.dataService.updateRecord(username, payload) : this.dataService.createRecord(username, payload);
-
-        request$.subscribe({
-            next: () => {
-                this.router.navigate(['/overview'], {
-                    queryParams: {
-                        toast: isUpdate ? 'updated' : 'created',
-                        game: payload.name
-                    }
-                });
-            },
-            error: () => {
-                this.toast.error(`${isUpdate ? 'Update' : 'Create'} failed`, 'Something went wrong while saving.');
+        const baseline$ = payload.backlogItem || payload.canceled
+            ? of(null)
+            : this.dataService.getAllRecords(username).pipe(map(() => this.dataService.getLoadedRecords()));
+        this.saving = true;
+        baseline$.pipe(
+            switchMap(before => request$.pipe(map(response => ({before, response})))),
+            finalize(() => this.saving = false)
+        ).subscribe(({ before, response }) => {
+            if (!response || response.success === false || response.error) {
+                this.toast.error(this.translate.instant('notifications.failed'), response?.message || this.translate.instant('notifications.retry'));
+                return;
             }
+            this.toast.success(this.translate.instant(isUpdate ? 'notifications.updated' : 'notifications.created'), payload.name);
+            if (before) {
+                const saved = { ...payload, ownerId: raw.ownerId };
+                for (const badge of this.milestones.newlyUnlocked(before, saved)) {
+                    this.toast.achievement(
+                        this.translate.instant('milestones.names.' + badge.id),
+                        this.translate.instant('milestones.rules.' + (badge.rule ?? badge.metric), { n: badge.target }),
+                        badge.icon
+                    );
+                }
+            }
+            this.router.navigate([payload.backlogItem ? '/backlog' : '/overview']);
         });
     }
 
@@ -338,15 +358,19 @@ export class DetailComponent implements OnInit, OnDestroy {
         if (!username || !id) return;
 
         this.dataService.deleteRecord(username, id).subscribe({
-            next: () => {
-                this.toast.success('Deleted', `${this.form.get('name')?.value} has been deleted.`);
-                this.router.navigate(['/overview']);
+            next: response => {
+                if (!response || response.success === false || response.error) {
+                    this.toast.error(this.translate.instant('notifications.deleteFailed'), response?.message || this.translate.instant('notifications.retry'));
+                    return;
+                }
+                this.toast.success(this.translate.instant('notifications.deleted'), this.form.get('name')?.value);
+                this.returnToOverview();
             }
         });
     }
 
     reset(): void {
-        this.form.reset();
+        this.initForm();
     }
 
     getEnumKeyFromValue(enumObj: any, value: string): string {
@@ -375,7 +399,7 @@ export class DetailComponent implements OnInit, OnDestroy {
     }
 
     returnToOverview() {
-        this.router.navigate(['/overview'], {});
+        this.router.navigate([this.source === 'backlog' ? '/backlog' : '/overview']);
     }
 
     addPlaytimeHours(hours: number): void {
@@ -408,7 +432,7 @@ export class DetailComponent implements OnInit, OnDestroy {
     openCoverDialog(): void {
         const name = this.form.get('name')?.value;
         if (!name) {
-            this.toast.error('No name', 'Please enter a game name first.');
+            this.toast.warn(this.translate.instant('notifications.missingName'), this.translate.instant('notifications.enterName'));
             return;
         }
         const username = this.dataService.loginService.getUsername();

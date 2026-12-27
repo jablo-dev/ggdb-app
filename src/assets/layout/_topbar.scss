@@ -430,3 +430,25 @@
         }
     }
 }
+
+@media (max-width: 1439px) {
+    .layout-topbar {
+        .layout-topbar-menu-content { gap: .55rem; }
+        .layout-topbar-action { padding-inline: .65rem; }
+    }
+}
+@media (max-width: 1250px) {
+    .layout-topbar .user-status-glow { display: none; }
+}
+@media (min-width: 992px) and (max-width: 1130px) {
+    .layout-topbar .layout-topbar-logo div { display: none; }
+}
+@media (max-width: 1023px) {
+    .layout-topbar .layout-topbar-action-mobile span { display: none; }
+}
+@media (max-width: 415px) {
+    .layout-topbar {
+        .layout-topbar-logo div { display: none; }
+        .layout-topbar-action-mobile { min-width: 2rem; }
+    }
+}

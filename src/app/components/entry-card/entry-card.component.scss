@@ -84,8 +84,9 @@
         0 4px 6px -2px rgba(0, 0, 0, 0.05);
 
     .back-header {
-        background: var(--surface-100);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        background: var(--wash);
+        border-bottom: 1px solid var(--edge);
+        padding-block: 5px;
 
         .back-title {
             color: var(--text-color);
@@ -123,13 +124,20 @@
     }
 
     .back-content {
-        padding-top: 0.5rem;
+        padding-block: 4px;
+    }
+
+    .subscore-grid {
+        height: 100%;
+        grid-template-rows: repeat(5, minmax(0, 1fr));
+        row-gap: 1px;
     }
 
     .subscore-row {
         color: var(--text-color);
-        padding: 0.15rem 0;
-        border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+        gap: 5px;
+        line-height: 1;
+        border-bottom: 1px solid var(--edge);
 
         .subscore-label {
             opacity: 0.85;
@@ -137,8 +145,9 @@
     }
 
     .back-footer {
-        border-top: 1px solid rgba(255, 255, 255, 0.08);
-        background: var(--surface-100);
+        border-top: 1px solid var(--edge);
+        background: var(--wash);
+        padding-block: 4px;
 
         .tier-badge {
             display: inline-flex;
@@ -162,20 +171,13 @@
 }
 
 .entry-card-container {
-    background: var(--surface-card);
-    border-radius: 0.75rem;
-    box-shadow:
-        0 10px 15px -3px rgba(0, 0, 0, 0.1),
-        0 4px 6px -2px rgba(0, 0, 0, 0.05);
-    transition: all 0.2s ease-in-out;
+    --edge: color-mix(in srgb, var(--text-color) 11%, transparent);
+    --wash: color-mix(in srgb, var(--primary-color) 9%, transparent);
+    background: linear-gradient(120deg, color-mix(in srgb, var(--primary-color) 5%, var(--surface-card)), var(--surface-card) 64%);
+    border: 1px solid var(--edge);
+    border-radius: 16px;
+    box-shadow: 0 4px 14px #0000000a;
     height: 180px;
-    // border-right: 0px solid transparent;
-
-    &:hover {
-        box-shadow:
-            0 15px 25px -3px rgba(0, 0, 0, 0.15),
-            0 6px 10px -2px rgba(0, 0, 0, 0.08);
-    }
 
     &::after {
         content: '';
@@ -183,7 +185,7 @@
         left: 0;
         right: 0;
         bottom: 0;
-        height: 4px;
+        height: 2px;
         background: var(--primary-color);
         opacity: 0;
         transition: opacity 0.2s ease-in-out;
@@ -198,12 +200,11 @@
 
     // Special effects only for more-animations mode
     :host-context(body.more-animations) &:hover {
-        filter: brightness(1.5);
+        filter: brightness(1.08);
     }
 
     .card-content-wrapper {
-        background: inherit;
-        border-radius: inherit;
+
         display: flex;
         flex-direction: column;
         position: relative;
@@ -211,106 +212,54 @@
     }
 
     .card-content {
-        background: inherit;
-        border-radius: inherit;
+
         display: flex;
         flex-direction: column;
         position: relative;
-        padding-top: 3.5rem !important;
+        padding-top: 3.35rem !important;
+        padding-bottom: 10px;
         z-index: 1;
     }
 
     .score-badge {
-        position: absolute;
-        top: 0;
-        right: 0;
-        padding: 0.5rem 0.75rem;
-        // font-weight: 700;
-        font-size: 1.15rem;
-        // line-height: 1;
-        min-width: 60px;
+        top: 10px;
+        right: 10px;
+        min-width: 42px;
+        padding: 5px 9px;
+        font-size: 1.07rem;
         text-align: center;
         z-index: 5;
-        border-top-right-radius: 0.75rem;
-        border-bottom-left-radius: 0.75rem;
-        border-top-left-radius: 0;
+        border-radius: 10px;
+        font-variant-numeric: tabular-nums;
+        box-shadow: inset 0 1px 0 #ffffff20;
+        transition: box-shadow .2s;
+        background: color-mix(in srgb, var(--primary-color) 14%, var(--surface-card));
+        border: 1px solid color-mix(in srgb, var(--primary-color) 20%, transparent);
+    }
 
-        &.tier-score {
-            color: #000;
-            font-weight: 800;
-            border-top: 2px solid rgba(255, 255, 255, 0.3);
-            border-right: 2px solid rgba(255, 255, 255, 0.3);
-            border-bottom: none;
-            border-left: none;
-            box-shadow:
-                0 3px 6px rgba(0, 0, 0, 0.4),
-                1px 0 3px rgba(255, 255, 255, 0.15);
-        }
-
-        &.normal-score {
-            background: transparent;
-            color: var(--text-color);
-            font-weight: 800;
-            border-top: 2px solid rgba(255, 255, 255, 0.3);
-            border-right: 2px solid rgba(255, 255, 255, 0.3);
-            border-bottom: none;
-            border-left: none;
-            box-shadow:
-                0 3px 6px rgba(0, 0, 0, 0.4),
-                1px 0 3px rgba(255, 255, 255, 0.15);
-        }
+    &:hover .score-badge {
+        box-shadow: inset 0 1px 0 #ffffff30, 0 0 14px color-mix(in srgb, var(--primary-color) 20%, transparent);
     }
 
     .playtime-badge {
-        background: var(--surface-100);
         color: var(--text-color);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        z-index: 4;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-        opacity: 0.9;
-        display: flex;
-        align-items: center;
+        background: var(--wash);
+        border: 1px solid var(--edge);
+        border-radius: 8px;
         white-space: nowrap;
+        .pi { color: var(--primary-color); }
     }
 
     .title-badge {
         font-weight: 800;
-        font-size: 1rem;
-        // line-height: 1.2;
-        max-width: 75%;
-        text-align: left;
-        transition: all 0.2s ease-in-out;
+        font-size: 1.06rem;
+        letter-spacing: -.02em;
+        padding: 15px 0 0 15px;
+        max-width: calc(100% - 62px);
         z-index: 5;
-        border-top-left-radius: 0.75rem;
-        border-bottom-right-radius: 0.75rem;
-        border-top-right-radius: 0;
-        border-bottom-left-radius: 0;
-
-        background: var(--surface-100);
-        color: var(--text-color);
-        border-top: 2px solid rgba(255, 255, 255, 0.3);
-        border-left: 2px solid rgba(255, 255, 255, 0.3);
-        border-bottom: none;
-        border-right: none;
-        box-shadow:
-            0 3px 6px rgba(0, 0, 0, 0.4),
-            -1px 0 3px rgba(255, 255, 255, 0.15);
-
         display: flex;
-        align-items: center;
         white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-
-        &.long-title {
-            font-size: 0.85rem;
-        }
-
-        &.no-border {
-            border: none;
-            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
-        }
-
+        &.long-title { font-size: .94rem; }
         span {
             overflow: hidden;
             text-overflow: ellipsis;
@@ -320,6 +269,10 @@
 
     .cover-image-container {
         border-right: 1px solid rgba(255, 255, 255, 0.1);
+
+        .cover-overlay {
+            background-image: linear-gradient(110deg, transparent 55%, var(--wash));
+        }
         overflow: hidden;
         width: 135px; // 180px * 3/4
         height: 100%;
@@ -364,6 +317,7 @@
     }
 
     .info-grid-section {
+        span { font-size: .88rem; }
         .left-column,
         .right-column {
             display: flex;
@@ -371,46 +325,19 @@
             gap: 0.25rem;
         }
 
-        .date-section {
+        :is(.date-section, .platform-section, .completion-section, .replay-section) {
             color: var(--text-color);
-            font-size: 0.875rem;
-
-            .pi-calendar {
-                color: var(--primary-color);
-            }
+            font-size: .875rem;
         }
 
-        .platform-section {
-            color: var(--text-color);
-            font-size: 0.875rem;
-
-            .platform-icon {
-                color: var(--primary-color);
-                font-size: 0.875rem;
-            }
+        :is(.pi-calendar, .platform-icon, .pi-refresh) {
+            color: var(--primary-color);
         }
 
-        .completion-section {
-            color: var(--text-color);
-            font-size: 0.875rem;
-
-            .pi-check {
-                color: var(--primary-color);
-            }
-        }
-
-        .replay-section {
-            color: var(--text-color);
-            font-size: 0.875rem;
-
-            .pi-refresh {
-                color: var(--primary-color);
-            }
-        }
+        .platform-icon { font-size: .875rem; }
     }
-
     .note-section {
-        color: var(--text-color);
+        color: var(--text-color-secondary);
         font-size: 0.875rem;
         flex-grow: 1;
 
@@ -420,7 +347,9 @@
 
         p {
             margin: 0;
-            line-height: 1.5;
+            font-size: .87rem;
+            line-height: 1.35;
+            -webkit-line-clamp: 2;
         }
     }
 
@@ -447,8 +376,8 @@
         }
 
         .score-badge {
-            top: 0;
-            right: 0;
+            top: 6px;
+            right: 6px;
             font-size: 0.8rem;
             padding: 0.2rem 0.4rem;
             min-width: 30px;
@@ -456,9 +385,9 @@
         }
 
         .title-badge {
-            font-size: 0.8rem;
-            padding: 0.2rem 0.4rem;
-            max-width: 65%;
+            font-size: 0.95rem;
+            padding: 9px 0 0 10px;
+            max-width: calc(100% - 45px);
             border-bottom-right-radius: 0.5rem; // Slightly smaller radius on mobile
 
             &.long-title {
@@ -493,11 +422,11 @@
         }
 
         .title-badge {
-            max-width: 60%;
+            max-width: calc(100% - 45px);
         }
 
         .info-grid-section {
-            display: flex; // Show info grid on very small screens as requested
+            display: flex;
             flex-direction: column;
             gap: 0.25rem;
             margin-bottom: 0.25rem;
@@ -510,5 +439,28 @@
         .note-section {
             display: none; // Hide note on very small screens to give space to location/finishDate
         }
+    }
+}
+
+.card-footer {
+    container-type: inline-size;
+    margin-top: auto;
+    min-height: 26px;
+    flex-shrink: 0;
+    > span {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+@container (max-width: 200px) {
+    .card-footer > span {
+        padding-inline: 4px;
+        height: auto;
+        white-space: normal;
+        text-align: center;
+        line-height: 1.15;
+        letter-spacing: 0;
+        font-size: 9px;
     }
 }

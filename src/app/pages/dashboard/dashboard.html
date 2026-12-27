@@ -1,119 +1,180 @@
-<div class="flex flex-col gap-4">
-    <!-- Statistics Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 items-stretch mb-0">
-        <!-- All time completed -->
-        <div class="card mb-0 p-4 h-full flex flex-col justify-between relative">
+@let s = stats(); @if (!records()) {
+<div role="status" class="empty"><i class="pi pi-spin pi-spinner"></i></div>
+} @else if (!records()?.length) {
+<section class="empty">
+    <i class="bi bi-controller"></i>
+    <h2>{{ 'dashboard.empty' | translate }}</h2>
+    <a routerLink="/detail">{{ 'dashboard.add' | translate }}</a>
+</section>
+} @else {
+<div class="panels">
+    <section class="hero wide">
+        <svg viewBox="-180 -115 360 230" aria-hidden="true">
+            <defs>
+                <radialGradient id="planet" cx="70%" cy="80%" r="80%">
+                    <stop stop-color="var(--shadow)" />
+                    <stop offset=".68" stop-color="color-mix(in srgb, var(--primary-color) 36%, black)" />
+                    <stop offset=".94" stop-color="var(--primary-color)" />
+                    <stop offset="1" stop-color="var(--muted)" />
+                </radialGradient>
+                <pattern id="stars" width="91" height="77" patternUnits="userSpaceOnUse">
+                    <circle cx="7" cy="12" r="1" />
+                    <circle cx="79" cy="29" r=".7" />
+                    <circle cx="40" cy="61" r="1.2" />
+                </pattern>
+            </defs>
+            <rect x="-180" y="-115" width="360" height="230" fill="url(#stars)" opacity=".55" />
+            <g transform="rotate(-24)" stroke="currentColor" fill="none">
+                <ellipse rx="158" ry="39" stroke-dasharray="2 5" />
+                <ellipse rx="135" ry="29" />
+                <circle r="73" fill="url(#planet)" />
+                <g opacity=".35" stroke-width=".7">
+                    @for (radius of [12,25,37,48,57,65,70]; track radius) {
+                    <ellipse [attr.rx]="radius" ry="73" />
+                    <ellipse rx="73" [attr.ry]="radius" opacity=".45" />
+                    }
+                </g>
+                <path d="M-135 0a135 29 0 0 0 270 0" stroke-width="2" />
+                <path d="M-158 0a158 39 0 0 0 316 0" stroke-dasharray="2 5" />
+                <circle cx="121" cy="13" r="5" fill="currentColor" />
+                <circle cx="-106" cy="29" r="3" fill="white" />
+            </g>
+        </svg>
+        <div class="summary-heading">
+            <h2><i class="bi bi-controller"></i>{{ 'dashboard.completed' | translate }}</h2>
+            <label>
+                <i class="bi bi-calendar3"></i>
+                <select #period [value]="year()" [attr.aria-label]="'dashboard.period' | translate" (change)="year.set(+period.value); expanded.set(false)">
+                    <option value="0">{{ 'dashboard.all' | translate }}</option>
+                    @for (row of history(); track row.year) {
+                    <option [value]="row.year">{{ row.year }}</option>
+                    }
+                </select>
+            </label>
+        </div>
+        <strong>{{ s.count }}</strong>
+        <div class="figures">
+            <div><i class="bi bi-heart-fill"></i>{{ s.favorites }}<small>{{ 'overview.filters.favorites' | translate }}</small></div>
+            <div><i class="bi bi-arrow-repeat"></i>{{ s.replays }}<small>{{ 'dashboard.replays' | translate }}</small></div>
+            <div><i class="bi bi-layers"></i>{{ s.platforms.length }}<small>{{ 'dashboard.platforms' | translate }}</small></div>
+            @if (layout.layoutConfig().playtimeEnabled) {
+            <div><i class="bi bi-clock"></i>{{ s.time }}<small>{{ 'detail.total_playtime' | translate }}</small></div>
+            }
+        </div>
+    </section>
+    <section class="scores">
+        <h2><i class="bi bi-award"></i>{{ 'dashboard.ratings' | translate }}<small>{{ 'dashboard.rated' | translate:{n:s.rated} }}</small></h2>
+        <div class="distribution">
+            <div class="dial" [style.--progress]="(s.average ?? 0) + '%'"><b>{{ s.average ?? '–' }}</b><small>{{ 'dashboard.average' | translate }}</small></div>
+            <div class="legend">
+                @for (m of s.medals; track m.label) {
+                <div><i class="bi bi-hexagon-fill"></i>{{ m.label | translate }} <small>{{ m.range }}</small><b>{{ m.value }}</b></div>
+                }
+            </div>
+        </div>
+    </section>
+    <section class="wide activity">
+        <div class="heading">
+            <h2><i class="bi bi-activity"></i>{{ 'dashboard.activity' | translate }}</h2>
+            <div class="switch">
+                @for (key of ['count','average']; track key) {
+                <button [attr.aria-pressed]="metric() === key" (click)="metric.set($index ? 'average' : 'count')">{{ 'dashboard.' + key | translate }}</button>
+                }
+            </div>
+        </div>
+        <div class="scroll">
+            <div class="plot" [class.monthly]="year()">
+                @for (p of chart(); track p.label) {
+                <div class="column">
+                    <div class="bar" [style.height.%]="p.height" [class.peak]="p.height === 100"><b>{{ p.value ?? '–' }}</b></div>
+                    <small>{{ p.label }}</small>
+                </div>
+                }
+            </div>
+        </div>
+        @if (s.peak.count) {
+        <small><i class="bi bi-lightning-charge-fill"></i> {{ 'dashboard.peak' | translate }} <b>{{ months()[s.peak.month] }} · {{ s.peak.count }}</b></small>
+        }
+    </section>
+    <section>
+        <h2><i class="bi bi-display"></i>{{ 'dashboard.platforms' | translate }}</h2>
+        <div class="platforms">
+            @for (item of s.platforms.slice(0, expanded() ? undefined : 5); track item[0]) {
             <div>
-                <span class="block text-muted-color font-medium mb-1 text-sm">{{ 'dashboard.all_time_completed' | translate }}</span>
-                <div class="text-xs text-muted-color">{{ 'dashboard.total_games_finished' | translate }}</div>
+                <i [class]="display.getPlatformIconClass(item[0])"></i>
+                <div>
+                    {{ display.getPlatformLabel(item[0]) }}<b>{{ item[1] }}</b>
+                    <div class="track"><span [style.width.%]="100 * item[1] / s.count"></span></div>
+                </div>
             </div>
-            <div class="text-primary font-bold text-4xl align-self-end mt-2 text-right">{{ countAllRecords() }}</div>
+            } @empty { <small>{{ 'dashboard.unknown' | translate }}</small> }
         </div>
-        <!-- This year completed -->
-        <div class="card mb-0 p-4 h-full flex flex-col justify-between relative">
-            <div>
-                <span class="block text-muted-color font-medium mb-1 text-sm">{{ 'dashboard.this_year_completed' | translate }}</span>
-                <div class="text-xs text-muted-color">{{ 'dashboard.games_finished_in' | translate: {year: getCurrentYear()} }}</div>
+        @if (s.platforms.length > 5) {
+        <button class="more" (click)="expanded.set(!expanded())">{{ (expanded() ? 'dashboard.less' : 'dashboard.more') | translate }}</button>
+        }
+    </section>
+    <section>
+        <h2><i class="bi bi-trophy"></i>{{ 'dashboard.top' | translate }}</h2>
+        @for (game of s.top; track game.record.id) {
+        <a class="game" routerLink="/detail" [queryParams]="{record:game.record.id, source:'overview'}">
+            <small>0{{ $index+1 }}</small>
+            @if (game.record.cover) { <img [src]="game.record.cover" alt="" (error)="$any($event.target).hidden=true" /> } @else { <i [class]="display.getPlatformIconClass(game.record.location)"></i> }
+            <div>{{ game.record.name }}<small>{{ display.getPlatformLabel(game.record.location) }} · {{ game.year || '–' }}</small></div>
+            <b>{{ game.score }}</b>
+        </a>
+        } @empty { <small>{{ 'entry_card.no_scores' | translate }}</small> }
+    </section>
+    <section>
+        <h2><i class="bi bi-sliders2"></i>{{ 'dashboard.categories' | translate }}<small>/ 10</small></h2>
+        @for (category of s.categories; track category.label) {
+        <div class="category">
+            {{ category.label | translate }}
+            <div class="track"><span [style.width.%]="(category.value ?? 0)*10"></span></div>
+            <b>{{ category.value ?? '–' }}</b>
+        </div>
+        }
+    </section>
+    <section class="medals">
+        <h2><i class="bi bi-pie-chart"></i>{{ 'dashboard.medals' | translate }}</h2>
+        @if (medalChart(); as pie) {
+            <div class="pie" aria-hidden="true" [style.background]="pie.fill"></div>
+            <div class="shares">
+                @for (slice of pie.slices; track slice.label) {
+                    <div><i [style.background]="slice.color"></i>{{ slice.label | translate }}<b>{{ slice.share }}</b></div>
+                }
             </div>
-            <div class="text-primary font-bold text-4xl align-self-end mt-2 text-right">{{ countRecordsPerYear(getCurrentYear()) }}</div>
-        </div>
-        <!-- Last year completed -->
-        <div class="card mb-0 p-4 h-full flex flex-col justify-between relative">
-            <div>
-                <span class="block text-muted-color font-medium mb-1 text-sm">{{ 'dashboard.last_year_completed' | translate }}</span>
-                <div class="text-xs text-muted-color">{{ 'dashboard.games_finished_in' | translate: {year: getPreviousYear()} }}</div>
-            </div>
-            <div class="text-primary font-bold text-4xl align-self-end mt-2 text-right">{{ countRecordsPerYear(getPreviousYear()) }}</div>
-        </div>
-        <!-- Average Rating -->
-        <div class="card mb-0 p-4 h-full flex flex-col justify-between relative">
-            <div>
-                <span class="block text-muted-color font-medium mb-1 text-sm">{{ 'dashboard.all_time_average' | translate }}</span>
-                <div class="text-xs text-muted-color">{{ 'dashboard.mean_score_all' | translate }}</div>
-            </div>
-            <div class="text-primary font-bold text-4xl align-self-end mt-2 text-right">{{ getAverageScore() }}</div>
-        </div>
-        <!-- This year average -->
-        <div class="card mb-0 p-4 h-full flex flex-col justify-between relative">
-            <div>
-                <span class="block text-muted-color font-medium mb-1 text-sm">{{ 'dashboard.year_average' | translate: {year: getCurrentYear()} }}</span>
-                <div class="text-xs text-muted-color">{{ 'dashboard.mean_score_this_year' | translate }}</div>
-            </div>
-            <div class="text-primary font-bold text-4xl align-self-end mt-2 text-right">{{ getCurrentYearAverageRating() }}</div>
-        </div>
-        <!-- Last year average -->
-        <div class="card mb-0 p-4 h-full flex flex-col justify-between relative">
-            <div>
-                <span class="block text-muted-color font-medium mb-1 text-sm">{{ 'dashboard.year_average' | translate: {year: getPreviousYear()} }}</span>
-                <div class="text-xs text-muted-color">{{ 'dashboard.mean_score_last_year' | translate }}</div>
-            </div>
-            <div class="text-primary font-bold text-4xl align-self-end mt-2 text-right">{{ getLastYearAverageRating() }}</div>
-        </div>
-
-        <!-- Latest highest rated -->
-        <div class="card mb-0 p-4 h-full flex flex-col justify-between relative">
-            <div>
-                <span class="block text-muted-color font-medium mb-1 text-sm">{{ 'dashboard.latest_high_score' | translate }}</span>
-                <div class="text-xs text-muted-color">{{ 'dashboard.recent_top_title' | translate }}</div>
-            </div>
-            <div class="text-primary font-bold text-2xl align-self-end mt-2 truncate w-full text-right" [title]="bestGame?.name">{{ bestGame?.name }} <span class="text-muted-color text-sm">({{ bestGame?.score }})</span></div>
-        </div>
-        <!-- Highest average year -->
-        <div class="card mb-0 p-4 h-full flex flex-col justify-between relative">
-            <div>
-                <span class="block text-muted-color font-medium mb-1 text-sm">{{ 'dashboard.best_year' | translate }}</span>
-                <div class="text-xs text-muted-color">{{ 'dashboard.highest_avg_score' | translate }}</div>
-            </div>
-            <div class="text-primary font-bold text-4xl align-self-end mt-2 text-right">{{ getYearWithHighestAverage().year }} <span class="text-muted-color text-sm">({{ getYearWithHighestAverage().average }})</span></div>
-        </div>
-        <!-- Most used platform -->
-        <div class="card mb-0 p-4 h-full flex flex-col justify-between relative">
-            <div>
-                <span class="block text-muted-color font-medium mb-1 text-sm">{{ 'dashboard.top_platform' | translate }}</span>
-                <div class="text-xs text-muted-color">{{ 'dashboard.where_you_play_most' | translate }}</div>
-            </div>
-            <div class="text-primary font-bold text-3xl align-self-end mt-2 text-right">{{ getMostPlayedLocation() }}</div>
-        </div>
-        <!-- Strongest month -->
-        <div class="card mb-0 p-4 h-full flex flex-col justify-between relative">
-            <div>
-                <span class="block text-muted-color font-medium mb-1 text-sm">{{ 'dashboard.strongest_month' | translate }}</span>
-                <div class="text-xs text-muted-color">{{ 'dashboard.most_completions' | translate }}</div>
-            </div>
-            <div class="text-primary font-bold text-4xl align-self-end mt-2 text-right">{{ getStrongestMonth() }}</div>
-        </div>
-        <!-- Most gold medals -->
-        <div class="card mb-0 p-4 h-full flex flex-col justify-between relative">
-            <div>
-                <span class="block text-muted-color font-medium mb-1 text-sm">{{ 'dashboard.peak_gold' | translate }}</span>
-                <div class="text-xs text-muted-color">{{ 'dashboard.year_with_most_gold' | translate }}</div>
-            </div>
-            <div class="text-primary font-bold text-4xl align-self-end mt-2 text-right">{{ getYearWithMostMedals('gold').year }} <span class="text-muted-color text-sm">({{ getYearWithMostMedals('gold').count }})</span></div>
-        </div>
-        <!-- Most silver medals -->
-        <div class="card mb-0 p-4 h-full flex flex-col justify-between relative">
-            <div>
-                <span class="block text-muted-color font-medium mb-1 text-sm">{{ 'dashboard.peak_silver' | translate }}</span>
-                <div class="text-xs text-muted-color">{{ 'dashboard.year_with_most_silver' | translate }}</div>
-            </div>
-            <div class="text-primary font-bold text-4xl align-self-end mt-2 text-right">{{ getYearWithMostMedals('silver').year }} <span class="text-muted-color text-sm">({{ getYearWithMostMedals('silver').count }})</span></div>
-        </div>
-    </div>
-
-    <!-- More Statistics & Charts -->
-    <div class="flex flex-col lg:flex-row gap-4">
-        <!-- Medal Distribution -->
-        <div class="w-full lg:w-1/3">
-            <app-medal-pie-chart [records]="records"></app-medal-pie-chart>
-        </div>
-
-        <!-- Completion Chart -->
-        <div class="w-full lg:w-2/3">
-            <div class="card h-full">
-                <h5 class="mb-0">{{ 'dashboard.games_finished_per_year' | translate }}</h5>
-                <div class="text-xs text-muted-color mb-4">{{ 'dashboard.yearly_progress' | translate }}</div>
-                <app-game-completion-chart [records]="records"></app-game-completion-chart>
-            </div>
-        </div>
-    </div>
+            <small>{{ 'dashboard.awarded' | translate: { share: pie.awarded } }}</small>
+        } @else {
+            <small>{{ 'dashboard.unrated' | translate }}</small>
+        }
+    </section>
+    <app-gaming-insights [games]="games()" [year]="year()" [tracking]="layout.layoutConfig().playtimeEnabled ?? false" />
+    <section class="history">
+        <h2><i class="bi bi-calendar-range"></i>{{ 'dashboard.history' | translate }}</h2>
+        <table>
+            <thead>
+                <tr>
+                    @for (key of ['dashboard.year','dashboard.count','dashboard.average','entry_card.tier_gold','entry_card.tier_silver','entry_card.tier_bronze']; track key) {
+                    <th scope="col" [attr.title]="key | translate">
+                        <span>{{ key | translate }}</span>
+                        @if ($index === 1) { <i class="bi bi-controller" aria-hidden="true"></i> } @if ($index === 2) { <i class="bi bi-star" aria-hidden="true"></i> }
+                    </th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @for (row of history(); track row.year) {
+                <tr [class.selected]="year() === row.year">
+                    <td><button (click)="year.set(row.year); period.focus()">{{ row.year }}</button></td>
+                    <td [class.best]="row.count && peaks().count === row.year">{{ row.count }}</td>
+                    <td [class.best]="row.average && peaks().average === row.year">{{ row.average ?? '–' }}</td>
+                    <td [class.best]="row.gold && peaks().gold === row.year">{{ row.gold }}</td>
+                    <td [class.best]="row.silver && peaks().silver === row.year">{{ row.silver }}</td>
+                    <td [class.best]="row.bronze && peaks().bronze === row.year">{{ row.bronze }}</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </section>
 </div>
+}

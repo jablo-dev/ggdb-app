@@ -1,7 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToolbarService } from '../../service/toolbar.service';
-import { ToastService } from '../../service/toast.service';
 import { animate, style, transition, trigger } from '@angular/animations';
 
 @Component({
@@ -11,18 +10,12 @@ import { animate, style, transition, trigger } from '@angular/animations';
     template: `
         <div class="layout-sub-topbar"
              *ngIf="toolbarService.toolbarTemplate$ | async as template"
-             [ngClass]="{'has-toast': toastService.toast$ | async}"
              @slideDown>
             <div class="layout-sub-topbar-content">
                 <ng-container [ngTemplateOutlet]="template"></ng-container>
             </div>
         </div>
     `,
-    styles: [`
-        .layout-sub-topbar {
-            /* No extra top shift needed when toast is at the bottom */
-        }
-    `],
     animations: [
         trigger('slideDown', [
             transition(':enter', [
@@ -37,5 +30,4 @@ import { animate, style, transition, trigger } from '@angular/animations';
 })
 export class AppSubTopbar {
     toolbarService = inject(ToolbarService);
-    toastService = inject(ToastService);
 }

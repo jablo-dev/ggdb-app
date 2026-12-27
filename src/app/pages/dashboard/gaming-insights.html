@@ -1,0 +1,99 @@
+<section class="map">
+    <div class="heading">
+        <h2><i class="bi bi-calendar3"></i>{{ 'dashboard.map' | translate }}</h2>
+        <div class="years">
+            @if (years().length > 1) {
+                <button [disabled]="mapIndex() <= 0" (click)="mapYear.set(years()[mapIndex()-1])" [attr.aria-label]="'dashboard.prev' | translate"><i class="bi bi-chevron-left"></i></button>
+            }
+            <b>{{ mapYear() }}</b>
+            @if (years().length > 1) {
+                <button [disabled]="mapIndex() === years().length-1" (click)="mapYear.set(years()[mapIndex()+1])" [attr.aria-label]="'dashboard.next' | translate"><i class="bi bi-chevron-right"></i></button>
+            }
+        </div>
+    </div>
+    <div class="calendar" [style.--tail]="calendar().bands[1].columns + 'fr'">
+        @for (band of calendar().bands; track $index) {
+            <div class="weekdays" aria-hidden="true">
+                @for (day of calendar().weekdays; track day) { <small [style.grid-row]="$index * 2 + 1">{{ day }}</small> }
+            </div>
+            <div class="band" [style.--weeks]="band.columns">
+                <div class="months">
+                    @for (month of band.months; track month.name) {
+                        <small [style.grid-column]="month.column">{{ month.name }}</small>
+                    }
+                </div>
+                <div class="days">
+                    @for (cell of band.cells; track $index) {
+                        @if (cell.level) {
+                            <button [attr.data-level]="cell.level" [style.grid-row]="$first ? band.offset + 1 : null" [title]="cell.label"
+                                [attr.aria-label]="cell.label" (focus)="detail.set(cell.label)" (click)="detail.set(cell.label)"
+                                (mouseenter)="detail.set(cell.label)"></button>
+                        } @else {
+                            <span [style.grid-row]="$first ? band.offset + 1 : null" [title]="cell.date"></span>
+                        }
+                    }
+                </div>
+            </div>
+        }
+    </div>
+    <div class="key">
+        <small>{{ 'dashboard.activeDays' | translate: { n: calendar().active } }}</small>
+        <small>{{ 'dashboard.fewer' | translate }}</small>
+        @for (n of [0,1,2,3,4]; track n) {
+            <span [attr.data-level]="n" [title]="('dashboard.count' | translate) + ' · ' + n + (n === 4 ? '+' : '')"></span>
+        }
+        <small>{{ 'dashboard.moreFinishes' | translate }}</small>
+    </div>
+    <small class="detail" aria-live="polite">{{ detail() || ('dashboard.mapHint' | translate) }}</small>
+</section>
+<section class="streaks">
+    <h2><i class="bi bi-fire"></i>{{ 'dashboard.streaks' | translate }}</h2>
+    <small>{{ 'dashboard.streakHint' | translate }}</small>
+    @for (run of streaks(); track run.label) {
+        <div class="run">
+            <b>{{ run.count }}</b>
+            <div>{{ 'dashboard.' + run.label | translate }}<small>{{ run.range }}</small></div>
+        </div>
+    }
+</section>
+<div class="extras">
+    <section>
+        <h2><i class="bi bi-award"></i>{{ 'dashboard.personal' | translate }}</h2>
+        @for (item of records(); track item.label) {
+            <div class="stat">
+                <div>{{ 'dashboard.' + item.label | translate }}<small>{{ item.count ? item.format.format(item.date) : '–' }}</small></div>
+                <b>{{ item.count }}</b>
+            </div>
+        }
+    </section>
+    @if (tracking()) {
+        <section class="playtime">
+            <h2><i class="bi bi-clock-history"></i>{{ 'dashboard.playtime' | translate }}</h2>
+            @if (playtime(); as time) {
+                <div class="stat"><div>{{ 'detail.total_playtime' | translate }}<small>{{ 'dashboard.tracked' | translate: { n: time.count } }}</small></div><b>{{ time.total }}</b></div>
+                <div class="stat">{{ 'dashboard.meanTime' | translate }}<b>{{ time.average }}</b></div>
+                <div class="stat"><div>{{ 'dashboard.longest' | translate }}<small>{{ time.name }}</small></div><b>{{ time.longest }}</b></div>
+            } @else {
+                <small>{{ 'dashboard.noTime' | translate }}</small>
+            }
+        </section>
+    }
+    <section class="milestones">
+        @let goal = milestones();
+        <h2><i class="bi bi-flag"></i>{{ 'dashboard.milestones' | translate }}<small>{{ 'dashboard.all' | translate }}</small></h2>
+        <div class="badges">
+            @for (badge of goal.badges; track badge) {
+                <div [class.earned]="badge <= goal.count">
+                    <i class="bi" [class.bi-trophy-fill]="badge <= goal.count" [class.bi-lock]="badge > goal.count"></i>{{ badge }}
+                </div>
+            }
+        </div>
+        @if (goal.next) {
+            <div class="goal"><b>{{ goal.count }} / {{ goal.next }}</b><small>{{ 'dashboard.remaining' | translate: { n: goal.next-goal.count } }}</small></div>
+            <progress [value]="goal.count" [max]="goal.next" [attr.aria-label]="'dashboard.completed' | translate"></progress>
+        } @else {
+            <div class="goal"><b>{{ goal.count }}</b>{{ 'dashboard.completed' | translate }}</div>
+        }
+        <a routerLink="/milestones">{{ 'milestones.view' | translate }} <i class="bi bi-arrow-up-right"></i></a>
+    </section>
+</div>
