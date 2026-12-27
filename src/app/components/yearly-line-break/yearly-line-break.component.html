@@ -1,23 +1,15 @@
-<div class="relative flex items-center mt-4 col-span-full cursor-pointer hover:opacity-80 transition-opacity" (click)="onToggle()">
-    <div class="w-[30px] h-px bg-gray-600"></div>
-    <div class="px-4 whitespace-nowrap text-white flex items-center gap-2">
-        <span class="text-xl text-primary font-semibold">
-            {{ year }}
-        </span>
-        <span class="text-sm text-default font-normal">
-            — {{ count }} finished game{{ count === 1 ? '' : 's' }}
-        </span>
-        <i class="pi text-xs text-primary ml-1" [ngClass]="isCollapsed ? 'pi-chevron-down' : 'pi-chevron-up'"></i>
-    </div>
-    <div class="flex-grow h-px bg-gray-600"></div>
-    <button
-        *ngIf="cardFlipEnabled"
-        type="button"
-        class="flip-all-btn ml-3 flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold border border-primary/30 text-primary hover:bg-primary/10 transition-colors"
-        (click)="onFlipAll($event)"
-        [title]="'overview.flip_all' | translate"
-    >
-        <i class="pi pi-refresh text-xs"></i>
-        <span>{{ (allFlipped ? 'overview.unflip_all' : 'overview.flip_all') | translate }}</span>
+<div class="year">
+    <button class="toggle" type="button" (click)="onToggle()" [attr.aria-expanded]="!isCollapsed">
+        <i class="bi bi-calendar3"></i>
+        <strong>{{ year }}</strong>
+        <span>{{ 'overview.entries' | translate: { count: count } }}</span>
+        <i class="pi" [ngClass]="isCollapsed ? 'pi-chevron-down' : 'pi-chevron-up'"></i>
     </button>
+    <div class="line"></div>
+    @if (cardFlipEnabled) {
+        <button type="button" class="flip-all-btn" (click)="onFlipAll($event)" [attr.aria-pressed]="allFlipped"
+            [attr.aria-label]="(allFlipped ? 'overview.unflip_all' : 'overview.flip_all') | translate">
+            <i class="pi pi-refresh"></i><span>{{ (allFlipped ? 'overview.unflip_all' : 'overview.flip_all') | translate }}</span>
+        </button>
+    }
 </div>

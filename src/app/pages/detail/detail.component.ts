@@ -1,6 +1,8 @@
-import { Component, OnInit, inject, TemplateRef, ViewChild, OnDestroy } from '@angular/core';
+import { Component, DestroyRef, ElementRef, OnInit, afterNextRender, inject, TemplateRef, ViewChild, OnDestroy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { ScoreFlamesDirective } from './score-flames.directive';
 
 // PrimeNG Modules
 import { InputTextModule } from 'primeng/inputtext';
@@ -9,13 +11,10 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { DatePickerModule } from 'primeng/datepicker';
 import { TextareaModule } from 'primeng/textarea';
 import { FloatLabelModule } from 'primeng/floatlabel';
-import { SliderModule } from 'primeng/slider';
 import { ButtonModule } from 'primeng/button';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
-import { Rating } from 'primeng/rating';
 import { RadioButton } from 'primeng/radiobutton';
 import { TooltipModule } from 'primeng/tooltip';
-import { FieldsetModule } from 'primeng/fieldset';
 import { DialogModule } from 'primeng/dialog';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 
@@ -40,7 +39,7 @@ import { finalize, map, of, Subscription, switchMap } from 'rxjs';
 @Component({
     selector: 'app-detail',
     standalone: true,
-    imports: [CommonModule, FormsModule, ReactiveFormsModule, InputTextModule, ToggleSwitchModule, SelectModule, InputNumberModule, DatePickerModule, TextareaModule, FloatLabelModule, SliderModule, ButtonModule, Rating, TooltipModule, FieldsetModule, DialogModule, ProgressSpinnerModule, AutoComplete, TranslatePipe],
+    imports: [CommonModule, FormsModule, ReactiveFormsModule, InputTextModule, ToggleSwitchModule, SelectModule, InputNumberModule, DatePickerModule, TextareaModule, FloatLabelModule, ButtonModule, TooltipModule, DialogModule, ProgressSpinnerModule, AutoComplete, TranslatePipe, ScoreFlamesDirective],
     templateUrl: './detail.component.html',
     styleUrl: './detail.component.scss'
 })
@@ -48,6 +47,8 @@ export class DetailComponent implements OnInit, OnDestroy {
     @ViewChild('toolbarTemplate', { static: true }) toolbarTemplate!: TemplateRef<any>;
 
     private source: string | null = null;
+    private original?: GameRecord;
+    private readonly destroyRef = inject(DestroyRef);
     private readonly milestones = inject(MilestoneService);
     saving = false;
     dataDisplay: DataDisplayService = inject(DataDisplayService);
@@ -114,7 +115,10 @@ export class DetailComponent implements OnInit, OnDestroy {
         private confirmationService: ConfirmationService,
         private clipboardService: ClipboardService,
         private igdbService: IgdbService
-    ) {}
+    ) {
+        const host = inject(ElementRef<HTMLElement>).nativeElement;
+        afterNextRender(() => host.closest('.layout-main')?.scrollTo(0, 0));
+    }
 
     getReplayValueLabel(value: number): string {
         const option = this.replayValueOptions.find(opt => opt.value === value);
@@ -125,22 +129,26 @@ export class DetailComponent implements OnInit, OnDestroy {
         this.updateOptions();
         this.langChangeSubscription = this.translate.onLangChange.subscribe(() => this.updateOptions());
         this.toolbarService.setTemplate(this.toolbarTemplate);
-        this.route.queryParams.subscribe((params) => {
-            const recordParam = params['record'];
-            this.source = params['source'] || null;
-            if (recordParam === 'new') {
+        this.route.queryParams.pipe(
+            switchMap(params => {
+                this.source = params['source'] || null;
+                const id = Number(params['record']);
+                if (!id) return of(null);
+                return this.dataService.getAllRecords(this.dataService.getUsername()).pipe(
+                    map(records => ({ record: Object.values(records).find(r => +r.id === id), finish: params['action'] === 'finish' }))
+                );
+            }),
+            takeUntilDestroyed(this.destroyRef)
+        ).subscribe(result => {
+            if (!result) {
                 this.formEditable = true;
                 this.initForm();
-            } else if (!isNaN(+recordParam)) {
-                const record = this.dataService.getRecords().find((r) => r.id === +recordParam);
-                if (record) {
-                    this.formEditable = false;
-                    this.initForm(record);
-                } else {
-                    console.warn('Record not found.');
-                    this.formEditable = true;
-                    this.initForm();
-                }
+            } else if (!result.record) {
+                this.returnToOverview();
+            } else {
+                this.formEditable = false;
+                this.initForm(result.record);
+                if (Number(result.record.backlogItem) === 1 && result.finish) this.finishGame();
             }
         });
     }
@@ -150,7 +158,8 @@ export class DetailComponent implements OnInit, OnDestroy {
     }
 
     initForm(record?: GameRecord): void {
-        const isBacklog = this.source === 'backlog' || record?.backlogItem === 1;
+        this.original = record;
+        const isBacklog = record ? Number(record.backlogItem) === 1 : this.source === 'backlog';
 
         this.form = this.fb.group({
             id: [record?.id ?? 0],
@@ -235,8 +244,7 @@ export class DetailComponent implements OnInit, OnDestroy {
                 this.form.get('backlogItem')?.disable();
             }
         } else {
-            this.form.disable();
-            this.initForm(this.form.value);
+            this.initForm(this.original);
         }
     }
 
@@ -329,7 +337,7 @@ export class DetailComponent implements OnInit, OnDestroy {
                     );
                 }
             }
-            this.router.navigate(['/overview']);
+            this.router.navigate([payload.backlogItem ? '/backlog' : '/overview']);
         });
     }
 
@@ -356,13 +364,13 @@ export class DetailComponent implements OnInit, OnDestroy {
                     return;
                 }
                 this.toast.success(this.translate.instant('notifications.deleted'), this.form.get('name')?.value);
-                this.router.navigate(['/overview']);
+                this.returnToOverview();
             }
         });
     }
 
     reset(): void {
-        this.form.reset();
+        this.initForm();
     }
 
     getEnumKeyFromValue(enumObj: any, value: string): string {
@@ -391,7 +399,7 @@ export class DetailComponent implements OnInit, OnDestroy {
     }
 
     returnToOverview() {
-        this.router.navigate(['/overview'], {});
+        this.router.navigate([this.source === 'backlog' ? '/backlog' : '/overview']);
     }
 
     addPlaytimeHours(hours: number): void {

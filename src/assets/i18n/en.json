@@ -349,7 +349,29 @@
             "5": "Can’t stop playing!"
         }
     },
+    "backlog": {
+        "finish": "Finish game",
+        "add": "Add game",
+        "search": "Search backlog",
+        "next": "Up next",
+        "suggestion": "Play suggestion",
+        "open": "View game",
+        "pin": "Play next",
+        "unpin": "Unpin",
+        "local": "Pin your next game on this device",
+        "shuffle": "Shuffle",
+        "allPlatforms": "All platforms",
+        "sort": "Sort games",
+        "newest": "Newest first",
+        "oldest": "Oldest first",
+        "time": "Most time played",
+        "tracked": "Time logged",
+        "list": "List",
+        "empty": "Your backlog is empty",
+        "hint": "Add games you want to play, then pin one to play next."
+    },
     "overview": {
+        "entries": "Playthroughs · {{count}}",
         "mobile_not_available": "This view is not available on mobile.",
         "switch_to_card_view": "Switch to Card View",
         "cards": "Cards",

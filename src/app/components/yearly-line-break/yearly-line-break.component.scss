@@ -1,0 +1,43 @@
+.year,
+button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.year {
+    margin-top: 12px;
+}
+.line {
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--primary-color) 45%, transparent), var(--surface-border));
+}
+button {
+    cursor: pointer;
+}
+button:hover {
+    color: var(--primary-color);
+}
+strong {
+    font-size: 1.35rem;
+    letter-spacing: -0.03em;
+}
+.bi,
+.pi {
+    color: var(--primary-color);
+}
+.pi {
+    font-size: 0.77rem;
+}
+.toggle span,
+.flip-all-btn {
+    font-size: 0.84rem;
+    background: color-mix(in srgb, var(--primary-color) 12%, transparent);
+    padding: 6px 10px;
+    border-radius: 9px;
+}
+@media (max-width: 520px) {
+    .flip-all-btn span {
+        display: none;
+    }
+}

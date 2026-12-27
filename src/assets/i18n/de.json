@@ -349,7 +349,29 @@
             "5": "Immer wieder spielbar!"
         }
     },
+    "backlog": {
+        "finish": "Abschließen",
+        "add": "Spiel hinzufügen",
+        "search": "Backlog durchsuchen",
+        "next": "Als Nächstes",
+        "suggestion": "Spielvorschlag",
+        "open": "Zum Spiel",
+        "pin": "Vormerken",
+        "unpin": "Lösen",
+        "local": "Nächstes Spiel auf diesem Gerät vormerken",
+        "shuffle": "Zufall",
+        "allPlatforms": "Alle Plattformen",
+        "sort": "Spiele sortieren",
+        "newest": "Neueste zuerst",
+        "oldest": "Älteste zuerst",
+        "time": "Meiste Spielzeit",
+        "tracked": "Mit Spielzeit",
+        "list": "Liste",
+        "empty": "Dein Backlog ist leer",
+        "hint": "Füge Spiele hinzu und merke dir eines als nächstes vor."
+    },
     "overview": {
+        "entries": "Durchgänge · {{count}}",
         "mobile_not_available": "Diese Ansicht ist auf Mobilgeräten nicht verfügbar.",
         "switch_to_card_view": "Zur Kartenansicht wechseln",
         "cards": "Karten",

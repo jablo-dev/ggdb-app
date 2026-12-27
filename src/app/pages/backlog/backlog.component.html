@@ -1,52 +1,137 @@
 <ng-template #toolbarTemplate>
-    <div class="flex items-center justify-between w-full">
-        <div class="flex items-center gap-2">
-            <p-button icon="pi pi-plus-circle" label="Add" (click)="openAdd()"></p-button>
-        </div>
-        <p-iconfield>
-            <p-inputicon styleClass="pi pi-search" />
-            <input type="text" pInputText placeholder="Search backlog..." [(ngModel)]="searchTerm" (input)="onSearch()" class="w-40 sm:w-60 lg:w-80" />
-        </p-iconfield>
+    <div class="toolbar">
+        <a class="primary" routerLink="/detail" [queryParams]="{record:'new',source:'backlog'}"><i class="bi bi-plus-lg"></i>{{ 'backlog.add' | translate }}</a>
+        <label class="search">
+            <i class="bi bi-search"></i>
+            <input #query type="search" [placeholder]="'backlog.search' | translate" [attr.aria-label]="'backlog.search' | translate" [value]="search()" (input)="search.set(query.value)" />
+        </label>
     </div>
 </ng-template>
 
-<div class="px-4">
-    <div class="pt-2 pb-10">
-        <div *ngIf="filteredBacklogItems.length === 0" class="flex flex-col items-center justify-center p-10 opacity-50">
-            <i class="pi pi-inbox text-5xl mb-4"></i>
-            <p class="text-xl">{{ searchTerm ? 'No games matching your search.' : 'Your backlog is empty. Time to add some games!' }}</p>
+<ng-template #poster let-game>
+    @if (game.cover && !failed().has(game.id)) {
+        <img [src]="game.cover" alt="" loading="lazy" (error)="missingCover(game.id)" />
+    } @else {
+        <div class="art" [style.--shift]="(game.id % 5 - 2) * 8 + '%'" aria-hidden="true">
+            <div class="sun"></div>
+            <div class="ridge"></div>
+            <div class="horizon"></div>
+            <strong>{{ game.name }}</strong>
+        </div>
+    }
+</ng-template>
+
+@if (items(); as games) {
+    @if (games.length) {
+        <div class="intro">
+            @if (pick(); as game) {
+                @let selected = pinned() === game.id;
+                <section class="feature">
+                    @if (game.cover && !failed().has(game.id)) { <img class="backdrop" [src]="game.cover" alt="" /> }
+                    <div class="orbit"></div>
+                    <div class="copy">
+                        <div class="eyebrow"><i [class]="selected ? 'bi bi-pin-angle-fill' : 'bi bi-stars'"></i>{{ (selected ? 'backlog.next' : 'backlog.suggestion') | translate }}</div>
+                        <h1 aria-live="polite">{{ game.name }}</h1>
+                        <div class="meta">
+                            <span><i [class]="display.getPlatformIconClass(game.location)"></i>{{ display.getPlatformLabel(game.location) }}</span>
+                            @if (game.type) { <span>{{ game.type }}</span> }
+                            @if (tracking() && game.playtime > 0) { <span><i class="bi bi-clock"></i>{{ duration(game.playtime) }}</span> }
+                        </div>
+                        @if (game.note && game.note !== 'nan') { <p>{{ game.note }}</p> }
+                    </div>
+                    <a class="feature-cover" routerLink="/detail" [queryParams]="{record:game.id, source:'backlog'}" [attr.aria-label]="game.name">
+                        <ng-container [ngTemplateOutlet]="poster" [ngTemplateOutletContext]="{$implicit:game}" />
+                    </a>
+                    <div class="actions">
+                        <a class="primary" routerLink="/detail" [queryParams]="{record:game.id, source:'backlog'}">{{ 'backlog.open' | translate }}<i class="bi bi-arrow-up-right"></i></a>
+                        <a class="finish" routerLink="/detail" [queryParams]="{record:game.id, source:'backlog', action:'finish'}" [title]="'detail.finish_game' | translate"><i class="bi bi-flag"></i>{{ 'backlog.finish' | translate }}</a>
+                        <button (click)="choose(game.id)" [attr.aria-pressed]="selected" [title]="'backlog.local' | translate"><i class="bi bi-pin-angle"></i>{{ (selected ? 'backlog.unpin' : 'backlog.pin') | translate }}</button>
+                        @if (results().length > 1) {
+                            <button (click)="shuffle()" [title]="'backlog.shuffle' | translate"><i class="bi bi-shuffle"></i>{{ 'backlog.shuffle' | translate }}</button>
+                        }
+                    </div>
+                </section>
+            } @else {
+                <section class="empty">
+                    <i class="bi bi-search"></i>
+                    <h2>{{ 'overview.no_games_found' | translate }}</h2>
+                    <button class="primary" (click)="reset()">{{ 'milestones.reset' | translate }}</button>
+                </section>
+            }
+            <section class="summary">
+                <h2><i class="bi bi-layers"></i>{{ 'dashboard.platforms' | translate }}<small>{{ platforms().length }}</small></h2>
+                @for (pair of platforms().slice(0,4); track pair[0]) {
+                    <button (click)="platform.set(platform() === pair[0] ? '' : pair[0])" [attr.aria-pressed]="platform() === pair[0]">
+                        <i [class]="display.getPlatformIconClass(pair[0])"></i>
+                        <span>{{ display.getPlatformLabel(pair[0]) }}</span>
+                        <b>{{ pair[1] }}</b>
+                        <div class="track"><div [style.width.%]="100 * pair[1] / games.length"></div></div>
+                    </button>
+                } @empty { <small>{{ 'dashboard.unknown' | translate }}</small> }
+            </section>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
-            <div *ngFor="let item of filteredBacklogItems" class="cursor-pointer transition-transform hover:scale-105" (click)="goToDetail(item)">
-                <div class="relative rounded-xl overflow-hidden h-full flex flex-col group">
-                    <!-- Image section -->
-                    <div class="relative pt-[133%] w-full bg-surface-800">
-                        <img *ngIf="item.cover" [src]="item.cover" [alt]="item.name" class="absolute top-0 left-0 w-full h-full object-cover" />
-                        <div *ngIf="!item.cover" class="absolute top-0 left-0 w-full h-full flex items-center justify-center opacity-20">
-                            <i class="pi pi-image text-4xl"></i>
-                        </div>
-
-                        <!-- Platform Badge (Top Left) -->
-                        <div class="absolute top-0 left-0 px-2 py-1 font-bold text-[10px] bg-surface-900/90 text-white backdrop-blur-md rounded-br-lg border-b border-r border-white/10 uppercase tracking-wider shadow-md">
-                            {{ getPlatformLabel(item.location) }}
-                        </div>
-
-                        <!-- Playtime Badge (Bottom Right - mimic playtime badge style) -->
-                        <div *ngIf="item.playtime" class="absolute bottom-2 right-2 px-2 py-1 bg-black/60 backdrop-blur-sm rounded-md font-bold text-[10px] flex items-center gap-1.5 border border-white/10">
-                            <i class="pi pi-clock text-[8px]"></i>
-                            <span>{{ (item.playtime || 0) / 60 | number:'1.0-1' }}h</span>
-                        </div>
-                    </div>
-
-                    <!-- Title section (below image) -->
-                    <div class="pt-3 pb-1">
-                        <div class="font-bold text-sm truncate group-hover:text-primary transition-colors" [title]="item.name">
-                            {{ item.name }}
-                        </div>
-                    </div>
-                </div>
+        <div class="controls">
+            <h2>{{ 'topbar.backlog' | translate }} <small aria-live="polite">{{ results().length }}@if (results().length !== games.length) { / {{ games.length }} }</small></h2>
+            <div class="filters">
+                <select #platformSelect [attr.aria-label]="'overview.platform' | translate" [value]="platform()" (change)="platform.set(platformSelect.value)">
+                    <option value="">{{ 'backlog.allPlatforms' | translate }}</option>
+                    @for (pair of platforms(); track pair[0]) {
+                        <option [value]="pair[0]">{{ display.getPlatformLabel(pair[0]) }} ({{ pair[1] }})</option>
+                    }
+                </select>
+                <select #sortSelect [attr.aria-label]="'backlog.sort' | translate" [value]="sort()" (change)="sort.set(sortSelect.value)">
+                    <option value="newest">{{ 'backlog.newest' | translate }}</option>
+                    <option value="oldest">{{ 'backlog.oldest' | translate }}</option>
+                    <option value="title">A – Z</option>
+                    @if (tracking()) { <option value="time">{{ 'backlog.time' | translate }}</option> }
+                </select>
+            </div>
+            <div class="switch">
+                <button [attr.aria-pressed]="filter() === 'all'" (click)="filter.set('all')">{{ 'milestones.all' | translate }}</button>
+                <button [attr.aria-pressed]="filter() === 'favorites'" (click)="filter.set('favorites')"><i class="bi bi-star"></i>{{ 'overview.filters.favorites' | translate }}</button>
+                @if (tracking()) {
+                    <button [attr.aria-pressed]="filter() === 'tracked'" (click)="filter.set('tracked')"><i class="bi bi-clock"></i>{{ 'backlog.tracked' | translate }}</button>
+                }
+            </div>
+            <div class="switch views">
+                <button (click)="setView(false)" [attr.aria-pressed]="!list()" [attr.aria-label]="'overview.cards' | translate"><i class="bi bi-grid-fill"></i></button>
+                <button (click)="setView(true)" [attr.aria-pressed]="list()" [attr.aria-label]="'backlog.list' | translate"><i class="bi bi-list-ul"></i></button>
             </div>
         </div>
-    </div>
-</div>
+
+        <div class="shelf" [class.list]="list()">
+            @for (game of results(); track game.id) {
+                @let selected = game.id === pinned();
+                <article [class.pinned]="selected">
+                    <a routerLink="/detail" [queryParams]="{record:game.id,source:'backlog'}" [title]="game.name">
+                        <div class="poster">
+                            <ng-container [ngTemplateOutlet]="poster" [ngTemplateOutletContext]="{$implicit:game}" />
+                            @if (+game.fav) { <i class="bi bi-star-fill favorite" [title]="'entry_card.favorite' | translate"></i> }
+                        </div>
+                        <div class="caption">
+                            <h3>{{ game.name }}</h3>
+                            <div class="meta">
+                                <span><i [class]="display.getPlatformIconClass(game.location)"></i>{{ display.getPlatformLabel(game.location) }}</span>
+                                @if (tracking() && game.playtime > 0) { <span><i class="bi bi-clock"></i>{{ duration(game.playtime) }}</span> }
+                            </div>
+                        </div>
+                        @if (list() && game.note && game.note !== 'nan') { <p>{{ game.note }}</p> }
+                    </a>
+                    <button class="pin" (click)="choose(game.id)" [attr.aria-pressed]="selected" [title]="'backlog.local' | translate" [attr.aria-label]="((selected ? 'backlog.unpin' : 'backlog.pin') | translate) + ' · ' + game.name">
+                        <i [class]="selected ? 'bi bi-pin-angle-fill' : 'bi bi-pin-angle'"></i>
+                    </button>
+                </article>
+            }
+        </div>
+    } @else {
+        <section class="empty">
+            <i class="bi bi-collection-play"></i>
+            <h2>{{ 'backlog.empty' | translate }}</h2>
+            <p>{{ 'backlog.hint' | translate }}</p>
+            <a class="primary" routerLink="/detail" [queryParams]="{record:'new',source:'backlog'}"><i class="bi bi-plus-lg"></i>{{ 'backlog.add' | translate }}</a>
+        </section>
+    }
+} @else {
+    <div role="status" class="empty"><i class="pi pi-spin pi-spinner"></i></div>
+}
