@@ -1,4 +1,56 @@
 {
+    "help": {
+        "close": "Hilfe schließen",
+        "playthroughs": {
+            "title": "So funktionieren Spieldurchgänge",
+            "record": {
+                "title": "Durchgang eintragen",
+                "text": "Wähle das Controller-Symbol mit dem Pluszeichen und trage ein Spiel ein, das du beendet oder abgebrochen hast. Gib Datum und Plattform an. Hast du es erneut gespielt? Lege einen eigenen Eintrag an und markiere ihn als Wiederholung."
+            },
+            "score": {
+                "title": "Spiel bewerten",
+                "text": "Gib jeder Kategorie 1 bis 10 Punkte. Schalte Kategorien aus, die nicht passen. Der Durchschnitt der aktiven Bewertungen mal 10 ergibt deine Gesamtpunktzahl. Ab 85 Punkten erreichst du eine Wertungsstufe."
+            },
+            "find": {
+                "title": "Spiel finden",
+                "text": "Gib einen Titel ein und drücke die Eingabetaste. Mit den Filtern kannst du Favoriten und abgebrochene Spiele einblenden. Auf größeren Bildschirmen kannst du zwischen Karten, Zeitstrahl und Tabelle wechseln."
+            }
+        },
+        "collection": {
+            "title": "So funktioniert deine Sammlung",
+            "add": {
+                "title": "Spiel hinzufügen",
+                "text": "Wähle das Controller-Symbol mit dem Pluszeichen, um ein Spiel für später zu speichern. Neue Spiele landen im Backlog. Du kannst den Status vor dem Speichern ändern."
+            },
+            "status": {
+                "title": "Status mit einem Tipp ändern",
+                "text": "Rot steht für den Backlog, Gelb für „Pausiert“ und Grün für „Spiele ich gerade“. Tippe auf eine Ampelfarbe in der Karten- oder Listenansicht, um die Änderung sofort zu speichern. Mit dem Statusfilter kannst du die Auswahl eingrenzen."
+            },
+            "pick": {
+                "title": "Nächstes Spiel auswählen",
+                "text": "„Zufall“ schlägt ein anderes Spiel aus den gefilterten Ergebnissen vor. Mit „Vormerken“ legst du auf diesem Gerät dein nächstes Spiel fest. Der Status bleibt gleich."
+            },
+            "finish": {
+                "title": "Spiel zu den Spieldurchgängen verschieben",
+                "text": "Öffne das Spiel und wähle „Spiel beendet!“ oder „Spiel abbrechen“. Gib das Datum ein und speichere den Eintrag. Abgebrochene Spiele erscheinen unter Spieldurchgänge, zählen aber nicht für Meilensteine."
+            }
+        },
+        "milestones": {
+            "title": "So funktionieren Meilensteine",
+            "count": {
+                "title": "Meilensteine automatisch freischalten",
+                "text": "Jede Karte beschreibt ein Ziel. Gespeicherte Spieldurchgänge zählen für passende Ziele, auch Wiederholungen. Abgebrochene Spiele und Spiele in deiner Sammlung zählen nicht mit."
+            },
+            "progress": {
+                "title": "Fortschritt ablesen",
+                "text": "Bei 3 / 5 fehlen dir noch zwei bis zum Ziel. Unter „Fast erreicht“ siehst du das gesperrte Ziel mit dem höchsten prozentualen Fortschritt. Filtere nach Kategorie oder Status, um weitere Ziele zu finden."
+            },
+            "dates": {
+                "title": "Datum der Freischaltung verstehen",
+                "text": "Das Datum zeigt, wann du das Ziel laut deinen Abschlussdaten erstmals erreicht hast. Wenn du ältere Spiele nachträgst, ein Datum änderst oder einen Durchgang löschst, können sich Fortschritt und Freischaltdatum ändern."
+            }
+        }
+    },
     "admin": {
         "undated": "Einige Zeitstempel konnten nicht gelesen werden. In der Tabelle sind alle Einträge sichtbar.",
         "title": "Aktivitäten",
@@ -43,7 +95,7 @@
                 "description": "Führe eine umfassende Liste aller Spiele, die du abgeschlossen hast. Vergiss nie, was du gespielt und wann du es beendet hast."
             },
             "backlog": {
-                "title": "Backlog-Verwaltung",
+                "title": "Spielesammlung",
                 "description": "Verfolge Spiele, die du gerade spielst oder bald spielen möchtest. Verwalte deine Warteschlange und bleibe organisiert."
             },
             "rate": {
@@ -65,8 +117,8 @@
         }
     },
     "profile": {
-        "title": "Profil-Einstellungen",
-        "description": "Verwalte hier deine Profileinstellungen und Präferenzen.",
+        "title": "Einstellungen",
+        "description": "Passe Sprache, Zeiterfassung und Darstellung an.",
         "track_playtime": "Spielzeit verfolgen",
         "track_playtime_desc": "Aktiviere das Verfolgen der Spielzeit für deine Spiele",
         "language": "Sprache",
@@ -231,8 +283,8 @@
         "authorized_user": "Autorisierter Benutzer",
         "dashboard": "Dashboard",
         "playthroughs": "Spieldurchgänge",
-        "backlog": "Backlog",
-        "profile": "Profil",
+        "collection": "Sammlung",
+        "settings": "Einstellungen",
         "control": "Steuerung",
         "logout": "Abmelden"
     },
@@ -312,9 +364,9 @@
         "cancel_editing": "Bearbeitung abbrechen",
         "delete": "Löschen",
         "select_cover_image": "Cover-Bild auswählen",
-        "finish_game": "Spiel beenden und aus Backlog verschieben",
+        "finish_game": "Spiel beenden und aus der Sammlung verschieben",
         "finish_game_label": "Spiel beendet!",
-        "cancel_game": "Spiel abbrechen und aus Backlog verschieben",
+        "cancel_game": "Spiel abbrechen und aus der Sammlung verschieben",
         "cancel_game_label": "Spiel abbrechen",
         "score_preview": "Vorschau",
         "record_information": "Datensatz-Informationen",
@@ -375,10 +427,16 @@
             "5": "Immer wieder spielbar!"
         }
     },
+    "collectionStatus": {
+        "1": "Backlog",
+        "2": "Spiele ich gerade",
+        "3": "Pausiert",
+        "all": "Alle Status"
+    },
     "backlog": {
         "finish": "Abschließen",
         "add": "Spiel hinzufügen",
-        "search": "Backlog durchsuchen",
+        "search": "Sammlung durchsuchen",
         "next": "Als Nächstes",
         "suggestion": "Spielvorschlag",
         "open": "Zum Spiel",
@@ -393,7 +451,7 @@
         "time": "Meiste Spielzeit",
         "tracked": "Mit Spielzeit",
         "list": "Liste",
-        "empty": "Dein Backlog ist leer",
+        "empty": "Deine Sammlung ist leer",
         "hint": "Füge Spiele hinzu und merke dir eines als nächstes vor."
     },
     "overview": {

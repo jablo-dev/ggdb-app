@@ -1,3 +1,5 @@
+import { AddGameComponent } from '../../components/add-game.component';
+import { PageHelpComponent } from '../../components/page-help.component';
 import { Component, inject, OnInit, ViewChild, OnDestroy, TemplateRef } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
@@ -12,7 +14,6 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { InputText } from 'primeng/inputtext';
 import { IconField } from 'primeng/iconfield';
 import { InputIcon } from 'primeng/inputicon';
-import { Dialog } from 'primeng/dialog';
 import { Button } from 'primeng/button';
 import { LoadingService } from '../../service/loading.service';
 import { Table, TableModule } from 'primeng/table';
@@ -36,7 +37,7 @@ interface GameRecordGroup {
     imports: [
         CommonModule, CardModule, EntryCardComponent, YearlyLineBreakComponent,
         FormsModule, InputText, ReactiveFormsModule, IconField, InputIcon,
-        Dialog, Button, TableModule, TimelineModule, MultiSelectModule, SelectModule,
+        AddGameComponent, PageHelpComponent, Button, TableModule, TimelineModule, MultiSelectModule, SelectModule,
         TranslatePipe
     ],
     templateUrl: './overview.component.html',
@@ -58,7 +59,6 @@ export class OverviewComponent implements OnInit, OnDestroy {
     visibleCardRecords: GameRecordGroup[] = [];
     allRecords: GameRecord[] = [];
     loaded = false;
-    showLegend = false;
     displayMode: 'Cards' | 'Table' | 'Timeline' = 'Cards';
     expandedRows: { [id: number]: boolean } = {};
 
@@ -270,8 +270,8 @@ export class OverviewComponent implements OnInit, OnDestroy {
             ? [...this.allRecords]
             : this.allRecords.filter((r) => r.name.toLowerCase().includes(term));
 
-        // Filter out backlog items from the overview
-        filtered = filtered.filter((r) => Number(r.backlogItem) !== 1);
+        // Filter out collection items from the overview
+        filtered = filtered.filter((r) => !Number(r.backlogItem));
 
         const showFav = this.selectedFilters.includes('fav');
         const showCanceled = this.selectedFilters.includes('canceled');
@@ -320,12 +320,6 @@ export class OverviewComponent implements OnInit, OnDestroy {
         this.updateVisibleCards();
         this.allTimelineRecords = this.prepareTimelineData(filtered);
         this.updateVisibleTimeline();
-    }
-
-    openAdd(): void {
-        this.router.navigate(['/detail'], {
-            queryParams: { record: 'new', source: 'overview' }
-        });
     }
 
     private groupRecordsByYear(records: GameRecord[]): GameRecordGroup[] {

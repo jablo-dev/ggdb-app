@@ -29,7 +29,8 @@ describe('Milestone progress', () => {
     });
 
     it('excludes canceled and backlog records and keeps invalid dates out of calendar goals', () => {
-        const badge = badges([finish('2024-02-29', { canceled: 1 }), finish('2024-02-29', { backlogItem: 1 }), finish('2023-02-29')]);
+        const collection = [1, 2, 3].map(backlogItem => finish('2024-02-29', { backlogItem }));
+        const badge = badges([finish('2024-02-29', { canceled: 1 }), ...collection, finish('2023-02-29')]);
         expect(badge('finishes-5').progress).toBe(1);
         expect(badge('finishes-1').unlockedOn).toBeNull();
         expect(badge('leap-1').unlocked).toBeFalse();

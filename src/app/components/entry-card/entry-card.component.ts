@@ -31,6 +31,10 @@ export class EntryCardComponent {
     imageError: boolean = false;
     flipped: boolean = false;
 
+    get collectionStatus(): number {
+        return Number(this.gameRecord?.backlogItem) || 0;
+    }
+
     score: number = 0;
 
     private static readonly FLIP_STATE_KEY = 'entryCardFlipState';

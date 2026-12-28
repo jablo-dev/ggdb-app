@@ -1,7 +1,12 @@
+import { AddGameComponent } from '../../components/add-game.component';
+import { PageHelpComponent } from '../../components/page-help.component';
+import { CollectionStatusComponent, collectionStatuses } from '../../components/collection-status.component';
+import { ToastService } from '../../service/toast.service';
+import { finalize } from 'rxjs';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, ElementRef, OnDestroy, OnInit, TemplateRef, ViewChild, afterNextRender, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { LayoutService } from '../../layout/service/layout.service';
 import { GameRecord } from '../../models/record.model';
 import { DataService } from '../../service/data.service';
@@ -10,7 +15,7 @@ import { ToolbarService } from '../../service/toolbar.service';
 
 @Component({
     selector: 'app-backlog',
-    imports: [NgTemplateOutlet, RouterLink, TranslatePipe],
+    imports: [AddGameComponent, PageHelpComponent, CollectionStatusComponent, NgTemplateOutlet, RouterLink, TranslatePipe],
     templateUrl: './backlog.component.html',
     styleUrl: './backlog.component.scss'
 })
@@ -23,6 +28,11 @@ export class BacklogComponent implements OnInit, OnDestroy {
     private readonly key = 'ggdb.backlog.' + this.data.getUsername();
     readonly display = inject(DataDisplayService);
     readonly items = signal<GameRecord[] | null>(null);
+    private readonly toast = inject(ToastService);
+    private readonly translate = inject(TranslateService);
+    readonly pending = signal(new Set<number>());
+    readonly statuses = collectionStatuses;
+    readonly status = signal(0);
     readonly search = signal('');
     readonly platform = signal('');
     readonly filter = signal<'all' | 'favorites' | 'tracked'>('all');
@@ -48,6 +58,7 @@ export class BacklogComponent implements OnInit, OnDestroy {
         const filter = this.filter();
         return (this.items() ?? [])
             .filter((game) => {
+                if (this.status() && Number(game.backlogItem) !== this.status()) return false;
                 if (platform && game.location !== platform) return false;
                 if (filter === 'favorites' && !Number(game.fav)) return false;
                 if (filter === 'tracked' && this.tracking() && !(game.playtime > 0)) return false;
@@ -73,7 +84,26 @@ export class BacklogComponent implements OnInit, OnDestroy {
     ngOnInit() {
         this.toolbar.setTemplate(this.toolbarTemplate);
         this.data.getAllRecords(this.data.getUsername()).subscribe((records) => {
-            this.items.set(Object.values(records).filter((r) => Number(r.backlogItem) === 1));
+            this.items.set(Object.values(records).filter((r) => Number(r.backlogItem) > 0));
+        });
+    }
+
+    changeStatus(game: GameRecord, backlogItem: number) {
+        if (this.pending().has(game.id) || Number(game.backlogItem) === backlogItem) return;
+        this.pending.update(ids => new Set(ids).add(game.id));
+        const updated = { ...game, backlogItem };
+        this.data.updateRecord(this.data.getUsername(), updated).pipe(
+            finalize(() => this.pending.update(ids => {
+                const remaining = new Set(ids);
+                remaining.delete(game.id);
+                return remaining;
+            }))
+        ).subscribe(response => {
+            if (!response || response.success === false || response.error) {
+                this.toast.error(this.translate.instant('notifications.failed'), this.translate.instant('notifications.retry'));
+                return;
+            }
+            this.items.update(items => items?.map(item => item.id === game.id ? updated : item) ?? null);
         });
     }
 
@@ -95,6 +125,7 @@ export class BacklogComponent implements OnInit, OnDestroy {
     }
 
     reset() {
+        this.status.set(0);
         this.search.set('');
         this.platform.set('');
         this.filter.set('all');

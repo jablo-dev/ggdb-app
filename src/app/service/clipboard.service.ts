@@ -1,3 +1,4 @@
+import { DataDisplayService } from './data-display.service';
 import { Injectable, inject } from "@angular/core";
 import { GameRecord } from "../models/record.model";
 import { VersionService } from "./version.service";
@@ -8,6 +9,7 @@ import { TranslateService } from "@ngx-translate/core";
     providedIn: 'root'
 })
 export class ClipboardService {
+    private readonly display = inject(DataDisplayService);
     private versionService = inject(VersionService);
     private dataService = inject(DataService);
     private translateService = inject(TranslateService);
@@ -73,13 +75,13 @@ export class ClipboardService {
         ctx.scale(devicePixelRatio, devicePixelRatio);
 
         const primaryColor = this.getPrimaryColor();
-        const surfaceColors = this.getSurfaceColors();
+        const surfaceColor = this.getSurfaceColor();
 
         // Background
-        ctx.fillStyle = surfaceColors.dark;
-        this.drawRoundedRect(ctx, 0, 0, width, height, 12, surfaceColors.dark);
+        ctx.fillStyle = surfaceColor;
+        this.drawRoundedRect(ctx, 0, 0, width, height, 12, surfaceColor);
 
-        let contentStartX = 20;
+        let contentStartX = 0;
 
         // Draw Cover Image if available
         if (record.cover) {
@@ -114,7 +116,7 @@ export class ClipboardService {
                 ctx.fillRect(0, 0, coverWidth, coverHeight);
                 ctx.restore();
 
-                contentStartX = coverWidth + 0; // The content starts right after cover
+                contentStartX = coverWidth;
             } catch (e) {
                 console.error('Failed to load cover image for canvas:', e);
             }
@@ -122,37 +124,26 @@ export class ClipboardService {
 
         const contentWidth = width - contentStartX;
 
-        // Title (Top Left of content area)
-        const titlePadding = 12;
-        ctx.font = 'bold 20px system-ui, -apple-system, sans-serif';
+        // Match the entry card's fixed corner badge and shared header centerline.
+        const scoreWidth = 62;
+        const scoreHeight = 48;
+        const scoreX = width - scoreWidth;
+        const scoreY = 0;
+        const centerY = scoreHeight / 2;
+        const titleX = contentStartX + 20;
+        const titleMaxWidth = scoreX - titleX - 8;
         const title = record.name || 'Unknown Game';
-        const titleMetrics = ctx.measureText(title);
-        const titleMaxWidth = contentWidth - 100;
-
-        ctx.fillStyle = primaryColor;
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-
-        let displayTitle = title;
-        if (titleMetrics.width > titleMaxWidth) {
-            while (ctx.measureText(displayTitle + '...').width > titleMaxWidth && displayTitle.length > 0) {
-                displayTitle = displayTitle.slice(0, -1);
-            }
-            displayTitle += '...';
-        }
-        ctx.fillText(displayTitle, contentStartX + titlePadding, 32);
-
-        // Score Badge (Top Right)
-        const scoreStr = totalScore.toString();
-        ctx.font = 'bold 20px system-ui, -apple-system, sans-serif';
-        const scoreWidth = ctx.measureText(scoreStr).width + 30;
-        const scoreHeight = 40;
-        const scoreRadius = 12;
-        const scoreMargin = 12;
-        const scoreX = width - scoreWidth - scoreMargin;
-        const scoreY = scoreMargin;
 
         ctx.save();
+        ctx.font = '800 ' + (title.length > 25 ? 18 : 20) + 'px system-ui, sans-serif';
+        ctx.fillStyle = primaryColor;
+        ctx.textBaseline = 'middle';
+        ctx.fillText(this.fitText(ctx, title, titleMaxWidth), titleX, centerY);
+
+        this.drawRoundedRect(ctx, 0, 0, width, height, 12);
+        ctx.clip();
+        ctx.beginPath();
+        ctx.roundRect(scoreX, scoreY, scoreWidth, scoreHeight, [0, 0, 0, 10]);
         if (totalScore >= 85) {
             let gradient: CanvasGradient;
             const rpgRarity = localStorage.getItem('rpgRarityEnabled') === 'true';
@@ -191,21 +182,19 @@ export class ClipboardService {
                 }
             }
             ctx.fillStyle = gradient;
-            this.drawRoundedRect(ctx, scoreX, scoreY, scoreWidth, scoreHeight, scoreRadius);
-            ctx.fill();
-            ctx.fillStyle = '#000000';
         } else {
-            ctx.fillStyle = surfaceColors.darker || 'rgba(0, 0, 0, 0.3)';
-            this.drawRoundedRect(ctx, scoreX, scoreY, scoreWidth, scoreHeight, scoreRadius);
-            ctx.fill();
-            ctx.fillStyle = primaryColor;
+            ctx.fillStyle = primaryColor + '24';
         }
+        ctx.fill();
+        ctx.strokeStyle = primaryColor + '33';
+        ctx.stroke();
+        ctx.fillStyle = totalScore >= 85 ? '#000000' : '#f1f5f9';
+        ctx.font = 'bold 20px system-ui, sans-serif';
         ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(scoreStr, scoreX + scoreWidth / 2, scoreY + scoreHeight / 2);
+        ctx.fillText(String(totalScore), scoreX + scoreWidth / 2, centerY);
         ctx.restore();
 
-        // Subscores Grid (Matching the Backside design)
+        // Category ratings
         const subScoreFields = [
             { key: 'scoreGameplay', label: 'Gameplay' },
             { key: 'scorePresentation', label: 'Presentation' },
@@ -225,39 +214,40 @@ export class ClipboardService {
             .filter(s => s.value > 0);
 
         const gridX = contentStartX + 20;
-        const gridY = 60;
-        const gridWidth = contentWidth - 40;
-        const rowHeight = 28;
-        const colWidth = gridWidth / 2;
+        const gridY = 55;
+        const rowHeight = 33;
+        const columnGap = 24;
+        const columnWidth = (contentWidth - 40 - columnGap) / 2;
+        const segmentGap = 3;
+        const segmentWidth = (columnWidth - 9 * segmentGap) / 10;
 
         ctx.textBaseline = 'alphabetic';
-        activeSubScores.forEach((s, index) => {
-            const col = index % 2;
-            const row = Math.floor(index / 2);
-            const x = gridX + (col * colWidth);
-            const y = gridY + (row * rowHeight);
+        activeSubScores.forEach(({ label, value }, index) => {
+            const x = gridX + (index % 2) * (columnWidth + columnGap);
+            const y = gridY + Math.floor(index / 2) * rowHeight;
 
-            // Label
-            ctx.fillStyle = '#9ca3af';
-            ctx.font = '14px system-ui, -apple-system, sans-serif';
+            ctx.fillStyle = '#d5dce7';
+            ctx.font = '500 13px system-ui, sans-serif';
             ctx.textAlign = 'left';
-            ctx.fillText(s.label, x, y + 18);
+            ctx.fillText(label, x, y + 13);
 
-            // Value
-            ctx.fillStyle = primaryColor;
-            ctx.font = 'bold 14px system-ui, -apple-system, sans-serif';
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = 'bold 14px system-ui, sans-serif';
             ctx.textAlign = 'right';
-            ctx.fillText(`${s.value}`, x + colWidth - 30, y + 18);
+            ctx.fillText(String(value), x + columnWidth, y + 13);
 
-            // Dotted border
-            ctx.save();
-            ctx.setLineDash([2, 2]);
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
-            ctx.beginPath();
-            ctx.moveTo(x, y + rowHeight - 2);
-            ctx.lineTo(x + colWidth - 20, y + rowHeight - 2);
-            ctx.stroke();
-            ctx.restore();
+            // Each lit segment represents one rating point.
+            for (let point = 0; point < 10; point++) {
+                const left = x + point * (segmentWidth + segmentGap);
+                ctx.beginPath();
+                ctx.roundRect(left, y + 18, segmentWidth, 5, 2);
+                ctx.fillStyle = point < value ? primaryColor : 'rgba(255,255,255,0.10)';
+                ctx.fill();
+                if (point < value) {
+                    ctx.fillStyle = 'rgba(255,255,255,' + point * 0.035 + ')';
+                    ctx.fill();
+                }
+            }
         });
 
         if (activeSubScores.length === 0) {
@@ -265,31 +255,31 @@ export class ClipboardService {
             ctx.font = 'italic 14px system-ui, -apple-system, sans-serif';
             ctx.textAlign = 'center';
             ctx.fillText('No scores available', contentStartX + contentWidth / 2, height / 2);
-        } else {
-            // Add Replay and Playtime below the categories if space allows
-            const lastRow = Math.ceil(activeSubScores.length / 2);
-            const extraStatsY = gridY + (lastRow * rowHeight) + 10;
+        }
 
-            ctx.textAlign = 'left';
-            ctx.fillStyle = '#9ca3af';
-            ctx.font = '14px system-ui, -apple-system, sans-serif';
-
-            if (record.replayValue !== undefined && record.replayValue !== null && record.replayValue > 0) {
-                const label = this.translateService.instant(`detail.replay_values.${record.replayValue}`);
-                ctx.fillText(label, gridX, extraStatsY + 14);
-            }
-            if (record.playtime) {
-                const h = (record.playtime / 60).toFixed(1);
-                const playtimeY = (record.replayValue !== undefined && record.replayValue !== null && record.replayValue > 0) ? extraStatsY + 32 : extraStatsY + 14;
-                ctx.fillText(`Playtime: ${h} hours`, gridX, playtimeY);
-            }
+        const statsY = height - 60;
+        ctx.fillStyle = '#b7c1d0';
+        ctx.font = '13px system-ui, sans-serif';
+        const playtime = record.playtime > 0 ? `Playtime: ${(record.playtime / 60).toFixed(1)} hours` : '';
+        const available = contentWidth - 40 - (playtime ? ctx.measureText(playtime).width + 16 : 0);
+        const location = record.location ? this.display.getPlatformLabel(record.location) : '';
+        const note = record.note?.trim();
+        const details = [location, note === 'nan' ? '' : note].filter(Boolean).join(' | ');
+        ctx.textAlign = 'left';
+        const iconSpace = location ? await this.drawPlatformIcon(ctx, record.location, gridX, statsY) : 0;
+        ctx.fillText(this.fitText(ctx, details, available - iconSpace), gridX + iconSpace, statsY);
+        if (playtime) {
+            ctx.textAlign = 'right';
+            ctx.fillText(playtime, width - 20, statsY);
         }
 
         // Footer Metadata
         const footerY = height - 20;
         ctx.textAlign = 'left';
-        ctx.font = '14px system-ui, -apple-system, sans-serif'; // Matching subscore label font
-        ctx.fillStyle = '#9ca3af'; // Matching subscore label color
+        ctx.fillStyle = 'rgba(255,255,255,0.10)';
+        ctx.fillRect(gridX, footerY - 25, contentWidth - 40, 1);
+        ctx.font = '13px system-ui, sans-serif';
+        ctx.fillStyle = '#9ca3af';
 
         let footerParts = [];
         if (record.finishDate) {
@@ -311,40 +301,56 @@ export class ClipboardService {
             footerParts.push('Main Quest finished');
         }
 
-        if (record.backlogItem === 1) {
-            footerParts.push('Backlog');
+        if (Number(record.backlogItem)) {
+            footerParts.push(this.translateService.instant('collectionStatus.' + record.backlogItem));
         }
 
-        ctx.fillText(footerParts.join(' | '), contentStartX + 20, footerY);
-
-        // Version/Branding (Tilted Banner)
-        const version = this.versionService.getVersion();
-        const bannerText = `GG.DB ${version}`;
-        ctx.font = '11px system-ui, -apple-system, sans-serif';
-        const bannerPadding = 8;
-        const bannerTextWidth = ctx.measureText(bannerText).width;
-        const bannerWidth = bannerTextWidth + (bannerPadding * 10); // Much wider to ensure it cuts off
-        const bannerHeight = 22;
-
+        const version = `ggdb.app : ${this.versionService.getVersion()}`;
+        const versionX = width - 12;
         ctx.save();
-        // Position higher and to the left to avoid clipping
-        const angle = -Math.PI / 4; // 45 degrees
-        ctx.translate(width - 25, height - 25);
-        ctx.rotate(angle);
-
-        // Draw Banner background
-        ctx.fillStyle = '#9ca3af'; // Same as narrative, gameplay label color
-        // Offset it so the text is centered along the diagonal
-        ctx.fillRect(-bannerWidth/2, -bannerHeight, bannerWidth, bannerHeight);
-
-        // Draw text
-        ctx.fillStyle = '#000000'; // Black color for the font
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(bannerText, 0, -bannerHeight/2);
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.fillStyle = 'rgba(203, 213, 225, 0.42)';
+        ctx.textAlign = 'right';
+        ctx.fillText(version, versionX, footerY);
+        const metadataWidth = versionX - ctx.measureText(version).width - 10 - gridX;
         ctx.restore();
+        ctx.fillText(footerParts.join(' | '), gridX, footerY, metadataWidth);
 
         return canvas;
+    }
+
+    private async drawPlatformIcon(ctx: CanvasRenderingContext2D, location: string, x: number, baseline: number): Promise<number> {
+        // Canvas needs the actual glyph behind the platform's CSS class.
+        const icon = document.createElement('i');
+        icon.className = this.display.getPlatformIconClass(location);
+        icon.hidden = true;
+        document.body.appendChild(icon);
+        const style = getComputedStyle(icon, '::before');
+        const glyph = style.content.replace(/^["']|["']$/g, '');
+        const font = `15px ${style.fontFamily}`;
+        icon.remove();
+
+        if (Array.from(glyph).length !== 1) return 0;
+        const faces = await document.fonts.load(font, glyph).catch(() => []);
+        if (!faces.length) return 0;
+
+        ctx.save();
+        ctx.font = font;
+        const metrics = ctx.measureText(glyph);
+        const center = baseline - 5;
+        ctx.fillText(glyph, x, center + (metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2);
+        ctx.restore();
+        return metrics.width + 6;
+    }
+
+    private fitText(ctx: CanvasRenderingContext2D, text: string, width: number): string {
+        if (ctx.measureText(text).width <= width) return text;
+        let result = '';
+        for (const char of text) {
+            if (ctx.measureText(result + char + '…').width > width) break;
+            result += char;
+        }
+        return result + '…';
     }
 
     private loadImage(url: string): Promise<HTMLImageElement> {
@@ -398,18 +404,18 @@ export class ClipboardService {
         return primaryPalettes[savedPrimary] || '#10b981';
     }
 
-    private getSurfaceColors(): { dark: string; darker: string } {
+    private getSurfaceColor(): string {
         const savedSurface = localStorage.getItem('surfaceColor') || 'slate';
 
-        const surfacePalettes: { [key: string]: { dark: string; darker: string } } = {
-            'slate': { dark: '#1e293b', darker: '#0f172a' },
-            'gray': { dark: '#1f2937', darker: '#111827' },
-            'zinc': { dark: '#27272a', darker: '#18181b' },
-            'neutral': { dark: '#262626', darker: '#171717' },
-            'stone': { dark: '#292524', darker: '#1c1917' }
+        const surfacePalettes: Record<string, string> = {
+            'slate': '#1e293b',
+            'gray': '#1f2937',
+            'zinc': '#27272a',
+            'neutral': '#262626',
+            'stone': '#292524'
         };
 
-        return surfacePalettes[savedSurface] || { dark: '#1e293b', darker: '#0f172a' };
+        return surfacePalettes[savedSurface] || '#1e293b';
     }
 
     private canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob> {

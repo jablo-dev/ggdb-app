@@ -59,17 +59,17 @@
                         <i class="pi pi-database"></i>
                         <span>{{ 'topbar.playthroughs' | translate }}</span>
                     </button>
-                    <button type="button" class="layout-topbar-action" (click)="openBacklog()" [class.active]="isActive('/backlog')">
+                    <button type="button" class="layout-topbar-action" (click)="openCollection()" [class.active]="isActive('/collection')">
                         <i class="pi pi-book"></i>
-                        <span>{{ 'topbar.backlog' | translate }}</span>
+                        <span>{{ 'topbar.collection' | translate }}</span>
                     </button>
                     <button type="button" class="layout-topbar-action" (click)="openMilestones()" [class.active]="isActive('/milestones')">
                         <i class="bi bi-trophy"></i>
                         <span>{{ 'topbar.milestones' | translate }}</span>
                     </button>
-                    <button type="button" class="layout-topbar-action" (click)="openProfile()" [class.active]="isActive('/profile')">
-                        <i class="pi pi-user"></i>
-                        <span>{{ 'topbar.profile' | translate }}</span>
+                    <button type="button" class="layout-topbar-action" (click)="openSettings()" [attr.aria-label]="'topbar.settings' | translate" [class.active]="isActive('/settings')">
+                        <i class="pi pi-cog"></i>
+                        <span>{{ 'topbar.settings' | translate }}</span>
                     </button>
                     <button *ngIf="dataService.getIsAdmin()" type="button" class="layout-topbar-action" (click)="openAdmin()" [class.active]="isActive('/admin')">
                         <i class="pi pi-cog"></i>
@@ -97,17 +97,17 @@
                     <i class="pi pi-database"></i>
                     <span class="hidden sm:inline">{{ 'topbar.playthroughs' | translate }}</span>
                 </button>
-                <button type="button" class="layout-topbar-action-mobile" (click)="openBacklog()" [class.active]="isActive('/backlog')">
+                <button type="button" class="layout-topbar-action-mobile" (click)="openCollection()" [class.active]="isActive('/collection')">
                     <i class="pi pi-book"></i>
-                    <span class="hidden sm:inline">{{ 'topbar.backlog' | translate }}</span>
+                    <span class="hidden sm:inline">{{ 'topbar.collection' | translate }}</span>
                 </button>
                 <button type="button" class="layout-topbar-action-mobile" (click)="openMilestones()" [class.active]="isActive('/milestones')" [attr.aria-label]="'topbar.milestones' | translate">
                     <i class="bi bi-trophy"></i>
                     <span class="hidden sm:inline">{{ 'topbar.milestones' | translate }}</span>
                 </button>
-                <button type="button" class="layout-topbar-action-mobile" (click)="openProfile()" [class.active]="isActive('/profile')">
-                    <i class="pi pi-user"></i>
-                    <span class="hidden sm:inline">{{ 'topbar.profile' | translate }}</span>
+                <button type="button" class="layout-topbar-action-mobile" (click)="openSettings()" [attr.aria-label]="'topbar.settings' | translate" [class.active]="isActive('/settings')">
+                    <i class="pi pi-cog"></i>
+                    <span class="hidden sm:inline">{{ 'topbar.settings' | translate }}</span>
                 </button>
                 <button *ngIf="dataService.getIsAdmin()" type="button" class="layout-topbar-action-mobile" (click)="openAdmin()" [class.active]="isActive('/admin')">
                     <i class="pi pi-cog"></i>

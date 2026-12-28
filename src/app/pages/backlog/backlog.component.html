@@ -1,10 +1,11 @@
 <ng-template #toolbarTemplate>
     <div class="toolbar">
-        <a class="primary" routerLink="/detail" [queryParams]="{record:'new',source:'backlog'}"><i class="bi bi-plus-lg"></i>{{ 'backlog.add' | translate }}</a>
+        <app-add-game source="collection" />
         <label class="search">
             <i class="bi bi-search"></i>
             <input #query type="search" [placeholder]="'backlog.search' | translate" [attr.aria-label]="'backlog.search' | translate" [value]="search()" (input)="search.set(query.value)" />
         </label>
+        <app-page-help page="collection" />
     </div>
 </ng-template>
 
@@ -19,6 +20,12 @@
             <strong>{{ game.name }}</strong>
         </div>
     }
+</ng-template>
+
+<ng-template #lights let-game>
+    <app-collection-status [value]="+game.backlogItem" [game]="game.name"
+        [disabled]="pending().has(game.id)" [attr.aria-busy]="pending().has(game.id)"
+        (changed)="changeStatus(game, $event)" />
 </ng-template>
 
 @if (items(); as games) {
@@ -37,14 +44,15 @@
                             @if (game.type) { <span>{{ game.type }}</span> }
                             @if (tracking() && game.playtime > 0) { <span><i class="bi bi-clock"></i>{{ duration(game.playtime) }}</span> }
                         </div>
+                        <ng-container [ngTemplateOutlet]="lights" [ngTemplateOutletContext]="{$implicit:game}" />
                         @if (game.note && game.note !== 'nan') { <p>{{ game.note }}</p> }
                     </div>
-                    <a class="feature-cover" routerLink="/detail" [queryParams]="{record:game.id, source:'backlog'}" [attr.aria-label]="game.name">
+                    <a class="feature-cover" routerLink="/detail" [queryParams]="{record:game.id, source:'collection'}" [attr.aria-label]="game.name">
                         <ng-container [ngTemplateOutlet]="poster" [ngTemplateOutletContext]="{$implicit:game}" />
                     </a>
                     <div class="actions">
-                        <a class="primary" routerLink="/detail" [queryParams]="{record:game.id, source:'backlog'}">{{ 'backlog.open' | translate }}<i class="bi bi-arrow-up-right"></i></a>
-                        <a class="finish" routerLink="/detail" [queryParams]="{record:game.id, source:'backlog', action:'finish'}" [title]="'detail.finish_game' | translate"><i class="bi bi-flag"></i>{{ 'backlog.finish' | translate }}</a>
+                        <a class="primary" routerLink="/detail" [queryParams]="{record:game.id, source:'collection'}">{{ 'backlog.open' | translate }}<i class="bi bi-arrow-up-right"></i></a>
+                        <a class="finish" routerLink="/detail" [queryParams]="{record:game.id, source:'collection', action:'finish'}" [title]="'detail.finish_game' | translate"><i class="bi bi-flag"></i>{{ 'backlog.finish' | translate }}</a>
                         <button (click)="choose(game.id)" [attr.aria-pressed]="selected" [title]="'backlog.local' | translate"><i class="bi bi-pin-angle"></i>{{ (selected ? 'backlog.unpin' : 'backlog.pin') | translate }}</button>
                         @if (results().length > 1) {
                             <button (click)="shuffle()" [title]="'backlog.shuffle' | translate"><i class="bi bi-shuffle"></i>{{ 'backlog.shuffle' | translate }}</button>
@@ -72,8 +80,14 @@
         </div>
 
         <div class="controls">
-            <h2>{{ 'topbar.backlog' | translate }} <small aria-live="polite">{{ results().length }}@if (results().length !== games.length) { / {{ games.length }} }</small></h2>
+            <h2>{{ 'topbar.collection' | translate }} <small aria-live="polite">{{ results().length }}@if (results().length !== games.length) { / {{ games.length }} }</small></h2>
             <div class="filters">
+                <select #statusSelect [attr.aria-label]="'overview.status' | translate" [value]="status()" (change)="status.set(+statusSelect.value)">
+                    <option value="0">{{ 'collectionStatus.all' | translate }}</option>
+                    @for (option of statuses; track option.value) {
+                        <option [value]="option.value">{{ ('collectionStatus.' + option.value) | translate }}</option>
+                    }
+                </select>
                 <select #platformSelect [attr.aria-label]="'overview.platform' | translate" [value]="platform()" (change)="platform.set(platformSelect.value)">
                     <option value="">{{ 'backlog.allPlatforms' | translate }}</option>
                     @for (pair of platforms(); track pair[0]) {
@@ -104,7 +118,7 @@
             @for (game of results(); track game.id) {
                 @let selected = game.id === pinned();
                 <article [class.pinned]="selected">
-                    <a routerLink="/detail" [queryParams]="{record:game.id,source:'backlog'}" [title]="game.name">
+                    <a routerLink="/detail" [queryParams]="{record:game.id,source:'collection'}" [title]="game.name">
                         <div class="poster">
                             <ng-container [ngTemplateOutlet]="poster" [ngTemplateOutletContext]="{$implicit:game}" />
                             @if (+game.fav) { <i class="bi bi-star-fill favorite" [title]="'entry_card.favorite' | translate"></i> }
@@ -118,6 +132,7 @@
                         </div>
                         @if (list() && game.note && game.note !== 'nan') { <p>{{ game.note }}</p> }
                     </a>
+                    <ng-container [ngTemplateOutlet]="lights" [ngTemplateOutletContext]="{$implicit:game}" />
                     <button class="pin" (click)="choose(game.id)" [attr.aria-pressed]="selected" [title]="'backlog.local' | translate" [attr.aria-label]="((selected ? 'backlog.unpin' : 'backlog.pin') | translate) + ' · ' + game.name">
                         <i [class]="selected ? 'bi bi-pin-angle-fill' : 'bi bi-pin-angle'"></i>
                     </button>
@@ -129,7 +144,7 @@
             <i class="bi bi-collection-play"></i>
             <h2>{{ 'backlog.empty' | translate }}</h2>
             <p>{{ 'backlog.hint' | translate }}</p>
-            <a class="primary" routerLink="/detail" [queryParams]="{record:'new',source:'backlog'}"><i class="bi bi-plus-lg"></i>{{ 'backlog.add' | translate }}</a>
+            <app-add-game source="collection" />
         </section>
     }
 } @else {
