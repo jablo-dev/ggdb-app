@@ -20,7 +20,7 @@ function finishDay(record: GameRecord) {
 // Undated games can advance lifetime counts but cannot establish a calendar achievement.
 export function evaluateMilestones(definitions: readonly MilestoneDefinition[], records: GameRecord[], score: (game: GameRecord) => number): MilestoneProgress[] {
     const games = records
-        .filter((r) => Number(r.backlogItem) !== 1 && Number(r.canceled) !== 1)
+        .filter((r) => !Number(r.backlogItem) && Number(r.canceled) !== 1)
         .map((record) => ({ record, date: finishDay(record) }))
         .sort((a, b) => (a.date ?? '9999-99-99').localeCompare(b.date ?? '9999-99-99'));
     const progress: Record<Metric, number> = {

@@ -1,5 +1,19 @@
 [
     {
+        "version": "4.5.1",
+        "date": "2026-12-28",
+        "changes": [
+            "Backlog is now Collection. Your existing games are still there, and new games start in Backlog by default.",
+            "Use the traffic lights to change a game's status in one tap. Red means Backlog, yellow means Paused and green means Currently playing. You can also filter your Collection by status.",
+            "Change status directly on a card, in the list or on the featured game. When adding or editing a game, look for the same selector beside Favorite and Replay.",
+            "Finish or cancel a game to move it to Playthroughs. Games still in your Collection and canceled games stay out of completion stats and milestones.",
+            "Look for the controller with a + badge to add a game in Playthroughs or Collection. Profile is now Settings, marked with a gear. Your old Backlog and Profile bookmarks still work.",
+            "Open the new help guides in Playthroughs, Collection and Milestones in English or German. The Playthroughs guide also includes an expandable icon and score legend.",
+            "Copied and downloaded cards now match the entry-card header, with the title in your accent color and the score in the top-right corner. Segmented bars make category ratings easier to compare.",
+            "Shared cards now show the platform icon, platform name and optional note in place of replay value. Playtime stays on the right, and a subtle ggdb.app version label replaces the diagonal banner."
+        ]
+    },
+    {
         "version": "4.5.0",
         "date": "2026-12-27",
         "major": true,

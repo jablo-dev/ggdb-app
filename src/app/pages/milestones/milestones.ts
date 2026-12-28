@@ -1,3 +1,4 @@
+import { PageHelpComponent } from '../../components/page-help.component';
 import { Component, ElementRef, afterNextRender, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -6,7 +7,7 @@ import { MilestoneService } from './milestone.service';
 
 @Component({
     selector: 'app-milestones',
-    imports: [TranslatePipe],
+    imports: [PageHelpComponent, TranslatePipe],
     templateUrl: './milestones.html',
     styleUrl: './milestones.scss'
 })

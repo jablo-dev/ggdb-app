@@ -1,4 +1,82 @@
 {
+    "help": {
+        "close": "Close help",
+        "playthroughs": {
+            "title": "How playthroughs work",
+            "record": {
+                "title": "Log a playthrough",
+                "text": "Select the controller with the + badge to record a game you finished or stopped playing. Enter the date and platform. Playing it again? Add a separate entry and mark it as a replay."
+            },
+            "score": {
+                "title": "Rate the game",
+                "text": "Rate each category from 1 to 10. Switch off any that don’t apply. Your score is the average of the active ratings multiplied by 10. A score of 85 or more earns a tier."
+            },
+            "find": {
+                "title": "Find a game",
+                "text": "Type a title and press Enter. Use the filters to include favorites or canceled games. On larger screens, switch between cards, a timeline and a table."
+            }
+        },
+        "collection": {
+            "title": "How your collection works",
+            "add": {
+                "title": "Add a game",
+                "text": "Select the controller with the + badge to save a title for later. New games start in Backlog. You can choose another status before saving."
+            },
+            "status": {
+                "title": "Change status with one tap",
+                "text": "Red means Backlog, yellow means Paused and green means Currently playing. Select a light on a card or list row to save the change immediately. Use the status filter to see just those games."
+            },
+            "pick": {
+                "title": "Choose what to play",
+                "text": "Shuffle suggests another game from your filtered results. Play next pins a game on this device without changing its status."
+            },
+            "finish": {
+                "title": "Move a game to Playthroughs",
+                "text": "Open the game and choose Game finished! or Cancel game. Enter the date and save. Canceled games appear in Playthroughs but don’t count toward milestones."
+            }
+        },
+        "milestones": {
+            "title": "How milestones work",
+            "count": {
+                "title": "Unlock milestones automatically",
+                "text": "Each card describes a goal. Saved playthroughs count toward matching goals, including replays. Canceled games and games still in your collection don’t count."
+            },
+            "progress": {
+                "title": "Read your progress",
+                "text": "A bar showing 3 / 5 means you need two more to reach that goal. The highlighted goal has the highest percentage complete among locked milestones. Filter by category or status to explore the others."
+            },
+            "dates": {
+                "title": "Understand unlock dates",
+                "text": "The date shows when you first met the goal based on your finish dates. Adding an older game, editing a date or deleting a playthrough can change your progress and unlock dates."
+            }
+        }
+    },
+    "admin": {
+        "undated": "Some timestamps could not be read. Switch to Table to see all entries.",
+        "title": "Activity log",
+        "calendar": "Calendar",
+        "table": "Table",
+        "refresh": "Refresh",
+        "timestamp": "Timestamp",
+        "user": "User",
+        "action": "Action",
+        "details": "Details",
+        "empty": "No activity found.",
+        "today": "Today",
+        "previous": "Previous month",
+        "next": "Next month",
+        "count": "Actions: {{count}}",
+        "loading": "Loading activity…",
+        "score": "Score",
+        "copy": "Copy JSON",
+        "login": "Login",
+        "logout": "Logout",
+        "login_failed": "Failed login",
+        "create": "Game added",
+        "update": "Game updated",
+        "delete": "Game deleted",
+        "error": "Error"
+    },
     "login": {
         "title": "Welcome",
         "header": "Track Your Gaming Journey",
@@ -17,7 +95,7 @@
                 "description": "Keep a comprehensive record of all the games you've completed. Never forget what you've played and when you finished it."
             },
             "backlog": {
-                "title": "Backlog Management",
+                "title": "Game Collection",
                 "description": "Track games you are currently playing or plan to start soon. Manage your gaming queue and stay organized."
             },
             "rate": {
@@ -39,8 +117,8 @@
         }
     },
     "profile": {
-        "title": "Profile Settings",
-        "description": "Manage your profile settings and preferences here.",
+        "title": "Settings",
+        "description": "Choose your language, tracking preferences and appearance.",
         "track_playtime": "Track Playtime",
         "track_playtime_desc": "Enable playtime tracking for your games",
         "language": "Language",
@@ -205,8 +283,8 @@
         "authorized_user": "Authorized User",
         "dashboard": "Dashboard",
         "playthroughs": "Playthroughs",
-        "backlog": "Backlog",
-        "profile": "Profile",
+        "collection": "Collection",
+        "settings": "Settings",
         "control": "Control",
         "logout": "Logout"
     },
@@ -286,9 +364,9 @@
         "cancel_editing": "Cancel Editing",
         "delete": "Delete",
         "select_cover_image": "Select Cover Image",
-        "finish_game": "Finish this game and move from backlog",
+        "finish_game": "Finish this game and move it out of your collection",
         "finish_game_label": "Game finished!",
-        "cancel_game": "Cancel this game and move from backlog",
+        "cancel_game": "Cancel this game and move it out of your collection",
         "cancel_game_label": "Cancel game",
         "score_preview": "Score preview",
         "record_information": "Record Information",
@@ -349,10 +427,16 @@
             "5": "Can’t stop playing!"
         }
     },
+    "collectionStatus": {
+        "1": "Backlog",
+        "2": "Currently playing",
+        "3": "Paused",
+        "all": "All statuses"
+    },
     "backlog": {
         "finish": "Finish game",
         "add": "Add game",
-        "search": "Search backlog",
+        "search": "Search collection",
         "next": "Up next",
         "suggestion": "Play suggestion",
         "open": "View game",
@@ -367,7 +451,7 @@
         "time": "Most time played",
         "tracked": "Time logged",
         "list": "List",
-        "empty": "Your backlog is empty",
+        "empty": "Your collection is empty",
         "hint": "Add games you want to play, then pin one to play next."
     },
     "overview": {

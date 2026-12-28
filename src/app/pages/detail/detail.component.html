@@ -21,8 +21,8 @@
                 pButton
                 type="button"
                 icon="pi pi-save"
-                [attr.aria-label]="'detail.save_playthrough' | translate"
-                pTooltip="{{ 'detail.save_playthrough' | translate }}"
+                [attr.aria-label]="(form.get('backlogItem')?.value ? 'backlog.add' : 'detail.save_playthrough') | translate"
+                pTooltip="{{ (form.get('backlogItem')?.value ? 'backlog.add' : 'detail.save_playthrough') | translate }}"
                 tooltipPosition="top"
                 label="{{ 'detail.save' | translate }}"
                 (click)="save()"
@@ -159,7 +159,7 @@
                     <canvas *ngIf="score >= 70" [scoreFlames]="score / 10"></canvas>
                 </div>
             </div>
-            <output [attr.aria-label]="'detail.score_preview' | translate"><strong>{{ score }}<small>/100</small></strong></output>
+            <output [attr.aria-label]="'detail.score_preview' | translate"><strong><span>{{ score }}</span><small>/100</small></strong></output>
         </div>
     </div>
 </ng-template>
@@ -235,6 +235,9 @@
                         </div>
                     </div>
                     <div class="flags">
+                        @if (form.controls['backlogItem'].value; as status) {
+                            <app-collection-status class="flag" [value]="status" [disabled]="!formEditable || saving" (changed)="form.controls['backlogItem'].setValue($event)" />
+                        }
                         <label class="flag" for="mainQuestDone" *ngIf="!form.get('backlogItem')?.value">
                             <i class="bi bi-flag-fill"></i>{{ 'detail.main_quest_finished' | translate }}
                             <p-toggleSwitch inputId="mainQuestDone" formControlName="mainQuestDone"></p-toggleSwitch>

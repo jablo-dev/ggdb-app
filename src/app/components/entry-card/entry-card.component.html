@@ -18,31 +18,32 @@
         <div *ngIf="(!gameRecord?.cover || imageError) && gameRecord?.canceled === 1" class="canceled-stamp-container absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden z-[20]">
             <div class="canceled-stamp">{{ 'entry_card.canceled' | translate }}</div>
         </div>
-        <div
-            *ngIf="score !== null"
-            class="score-badge absolute top-0 right-0 px-3 py-2 font-bold text-lg"
-            [ngClass]="{
-                'tier-score': display.isTierScore(score),
-                'normal-score': !display.isTierScore(score)
-            }"
-            [attr.data-score-range]="getScoreRange(score)"
-            [ngStyle]="display.isTierScore(score) ? {
-                'background': display.getTierGradient(score),
-                'color': '#000'
-            } : {
-                'color': 'var(--text-color)'
-            }"
-        >
-            {{ score }}
-        </div>
-
-        <div
-            class="title-badge absolute top-0 left-0"
-            [ngClass]="{
-                'long-title': (gameRecord?.name?.length ?? 0) > 25
-            }"
-        >
-            <span [title]="gameRecord?.name">{{ gameRecord?.name }}</span>
+        <div class="card-heading absolute inset-x-0 top-0 z-[5] flex items-center">
+            <div
+                class="title-badge"
+                [ngClass]="{
+                    'long-title': (gameRecord?.name?.length ?? 0) > 25
+                }"
+            >
+                <span [title]="gameRecord?.name">{{ gameRecord?.name }}</span>
+            </div>
+            <div
+                *ngIf="score !== null"
+                class="score-badge font-bold"
+                [ngClass]="{
+                    'tier-score': display.isTierScore(score),
+                    'normal-score': !display.isTierScore(score)
+                }"
+                [attr.data-score-range]="getScoreRange(score)"
+                [ngStyle]="display.isTierScore(score) ? {
+                    'background': display.getTierGradient(score),
+                    'color': '#000'
+                } : {
+                    'color': 'var(--text-color)'
+                }"
+            >
+                {{ score }}
+            </div>
         </div>
         <div class="card-content h-full p-4 relative flex-grow overflow-hidden flex flex-col justify-between">
             <div class="info-grid-section mb-1 grid grid-cols-2 gap-4 min-v-mobile:grid-cols-1 min-v-mobile:gap-1">
@@ -53,21 +54,21 @@
                     </div>
 
                     <!-- Story completion status -->
-                    <div class="completion-section flex items-center gap-2 text-gray-300" *ngIf="gameRecord?.mainQuestDone === 1 && gameRecord?.canceled !== 1 && gameRecord?.backlogItem !== 1">
+                    <div class="completion-section flex items-center gap-2 text-gray-300" *ngIf="gameRecord?.mainQuestDone === 1 && gameRecord?.canceled !== 1 && !collectionStatus">
                         <i class="pi pi-book text-primary"></i>
                         <span class="text-base truncate">{{ 'entry_card.story_completed' | translate }}</span>
                     </div>
 
                     <!-- Canceled status -->
-                    <div class="completion-section flex items-center gap-2 text-red-400" *ngIf="gameRecord?.canceled === 1 && gameRecord?.backlogItem !== 1">
+                    <div class="completion-section flex items-center gap-2 text-red-400" *ngIf="gameRecord?.canceled === 1 && !collectionStatus">
                         <i class="pi pi-times-circle text-red-500"></i>
                         <span class="text-base font-semibold truncate">{{ 'entry_card.canceled' | translate }}</span>
                     </div>
 
-                    <!-- Backlog status -->
-                    <div class="completion-section flex items-center gap-2 text-orange-400" *ngIf="gameRecord?.backlogItem === 1">
+                    <!-- Collection status -->
+                    <div class="completion-section flex items-center gap-2 text-orange-400" *ngIf="collectionStatus">
                         <i class="pi pi-bookmark text-orange-500"></i>
-                        <span class="text-base font-semibold truncate">{{ 'entry_card.backlog' | translate }}</span>
+                        <span class="text-base font-semibold truncate">{{ ('collectionStatus.' + collectionStatus) | translate }}</span>
                     </div>
                 </div>
 

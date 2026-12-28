@@ -19,7 +19,10 @@
             <b>{{ 'milestones.complete' | translate }}</b>
         }
     </header>
-    <p>{{ 'milestones.hint' | translate }}</p>
+    <div class="hint">
+        <p>{{ 'milestones.hint' | translate }}</p>
+        <app-page-help page="milestones" />
+    </div>
     <div class="tools">
         <div class="filters">
             @for (key of filters; track key) {

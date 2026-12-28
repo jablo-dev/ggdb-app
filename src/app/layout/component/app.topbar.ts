@@ -81,7 +81,7 @@ export class AppTopbar {
                 return true;
             }
 
-            if (path === '/backlog' && source === 'backlog') {
+            if (path === '/collection' && (source === 'collection' || source === 'backlog')) {
                 return true;
             }
         }
@@ -97,12 +97,12 @@ export class AppTopbar {
         this.router.navigate(['/overview']);
     }
 
-    openBacklog() {
+    openCollection() {
         const scrollContainer = document.querySelector('.layout-main');
         if (scrollContainer && this.router.url === '/overview') {
             this.scrollService.setScrollPosition('overview', scrollContainer.scrollTop);
         }
-        this.router.navigate(['/backlog']);
+        this.router.navigate(['/collection']);
     }
 
     openDashboard(): void {
@@ -121,12 +121,12 @@ export class AppTopbar {
         this.router.navigate(['/milestones']);
     }
 
-    openProfile(): void {
+    openSettings(): void {
         const scrollContainer = document.querySelector('.layout-main');
         if (scrollContainer && this.router.url === '/overview') {
             this.scrollService.setScrollPosition('overview', scrollContainer.scrollTop);
         }
-        this.router.navigate(['/profile']);
+        this.router.navigate(['/settings']);
     }
 
     openAdmin(): void {

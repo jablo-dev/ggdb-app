@@ -1,3 +1,4 @@
+import { CollectionStatusComponent } from '../../components/collection-status.component';
 import { Component, DestroyRef, ElementRef, OnInit, afterNextRender, inject, TemplateRef, ViewChild, OnDestroy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -39,7 +40,7 @@ import { finalize, map, of, Subscription, switchMap } from 'rxjs';
 @Component({
     selector: 'app-detail',
     standalone: true,
-    imports: [CommonModule, FormsModule, ReactiveFormsModule, InputTextModule, ToggleSwitchModule, SelectModule, InputNumberModule, DatePickerModule, TextareaModule, FloatLabelModule, ButtonModule, TooltipModule, DialogModule, ProgressSpinnerModule, AutoComplete, TranslatePipe, ScoreFlamesDirective],
+    imports: [CollectionStatusComponent, CommonModule, FormsModule, ReactiveFormsModule, InputTextModule, ToggleSwitchModule, SelectModule, InputNumberModule, DatePickerModule, TextareaModule, FloatLabelModule, ButtonModule, TooltipModule, DialogModule, ProgressSpinnerModule, AutoComplete, TranslatePipe, ScoreFlamesDirective],
     templateUrl: './detail.component.html',
     styleUrl: './detail.component.scss'
 })
@@ -131,7 +132,7 @@ export class DetailComponent implements OnInit, OnDestroy {
         this.toolbarService.setTemplate(this.toolbarTemplate);
         this.route.queryParams.pipe(
             switchMap(params => {
-                this.source = params['source'] || null;
+                this.source = params['source'] === 'backlog' ? 'collection' : params['source'] || null;
                 const id = Number(params['record']);
                 if (!id) return of(null);
                 return this.dataService.getAllRecords(this.dataService.getUsername()).pipe(
@@ -148,7 +149,7 @@ export class DetailComponent implements OnInit, OnDestroy {
             } else {
                 this.formEditable = false;
                 this.initForm(result.record);
-                if (Number(result.record.backlogItem) === 1 && result.finish) this.finishGame();
+                if (Number(result.record.backlogItem) && result.finish) this.finishGame();
             }
         });
     }
@@ -159,7 +160,7 @@ export class DetailComponent implements OnInit, OnDestroy {
 
     initForm(record?: GameRecord): void {
         this.original = record;
-        const isBacklog = record ? Number(record.backlogItem) === 1 : this.source === 'backlog';
+        const collectionStatus = record ? Number(record.backlogItem) || 0 : this.source === 'collection' ? 1 : 0;
 
         this.form = this.fb.group({
             id: [record?.id ?? 0],
@@ -169,23 +170,19 @@ export class DetailComponent implements OnInit, OnDestroy {
             type: [record?.type ?? '', Validators.required],
             location: [record?.location ?? '', Validators.required],
             createDate: [record?.createDate ? this.parseStringToDate(record.createDate) : ''],
-            finishDate: [record?.finishDate ? this.parseStringToDate(record.finishDate) : '', isBacklog ? [] : [Validators.required]],
+            finishDate: [record?.finishDate ? this.parseStringToDate(record.finishDate) : '', collectionStatus ? [] : [Validators.required]],
             note: [record?.note ?? ''],
-            replayValue: [record?.replayValue ?? 1, isBacklog ? [] : [Validators.required]],
+            replayValue: [record?.replayValue ?? 1, collectionStatus ? [] : [Validators.required]],
             mainQuestDone: [record?.mainQuestDone === 1],
             fav: [record?.fav === 1],
             replay: [record?.replay === 1],
-            backlogItem: [isBacklog],
+            backlogItem: [collectionStatus],
             canceled: [record?.canceled === 1],
             cover: [record?.cover ?? ''],
             playtime: [record?.playtime ?? 0],
             ...Object.fromEntries(this.scoreFields.map((field) => [field, record?.[field as keyof GameRecord] ?? 1])),
             ...Object.fromEntries(this.scoreFields.map((field) => [`${field}Enabled`, record ? record[field as keyof GameRecord] !== 0 : true]))
         });
-
-        if (this.source === 'backlog' && !record?.id) {
-            this.form.get('backlogItem')?.disable();
-        }
 
         // Subscribe to backlogItem changes to update validation
         this.form.get('backlogItem')?.valueChanges.subscribe((backlog) => {
@@ -229,7 +226,7 @@ export class DetailComponent implements OnInit, OnDestroy {
             mainQuestDone: rawValue.mainQuestDone ? 1 : 0,
             fav: rawValue.fav ? 1 : 0,
             replay: rawValue.replay ? 1 : 0,
-            backlogItem: rawValue.backlogItem ? 1 : 0,
+            backlogItem: rawValue.backlogItem,
             canceled: rawValue.canceled ? 1 : 0
         };
         return this.dataDisplay.getTotalScore(rawRecord);
@@ -240,9 +237,6 @@ export class DetailComponent implements OnInit, OnDestroy {
 
         if (this.formEditable) {
             this.form.enable();
-            if (this.source === 'backlog' && !this.form.get('id')?.value) {
-                this.form.get('backlogItem')?.disable();
-            }
         } else {
             this.initForm(this.original);
         }
@@ -251,9 +245,8 @@ export class DetailComponent implements OnInit, OnDestroy {
     finishGame(): void {
         this.formEditable = true;
         this.form.enable();
-        this.form.get('backlogItem')?.enable();
         this.form.patchValue({
-            backlogItem: false,
+            backlogItem: 0,
             mainQuestDone: true
         });
         // The valueChanges subscription in initForm will handle validators
@@ -262,9 +255,8 @@ export class DetailComponent implements OnInit, OnDestroy {
     cancelGame(): void {
         this.formEditable = true;
         this.form.enable();
-        this.form.get('backlogItem')?.enable();
         this.form.patchValue({
-            backlogItem: false,
+            backlogItem: 0,
             canceled: true
         });
     }
@@ -289,7 +281,7 @@ export class DetailComponent implements OnInit, OnDestroy {
             replay: raw.replay ? 1 : 0,
             mainQuestDone: raw.mainQuestDone ? 1 : 0,
             fav: raw.fav ? 1 : 0,
-            backlogItem: raw.backlogItem ? 1 : 0,
+            backlogItem: raw.backlogItem,
             canceled: raw.canceled ? 1 : 0,
             scoreGameplay: raw.scoreGameplay,
             scorePresentation: raw.scorePresentation,
@@ -337,7 +329,7 @@ export class DetailComponent implements OnInit, OnDestroy {
                     );
                 }
             }
-            this.router.navigate([payload.backlogItem ? '/backlog' : '/overview']);
+            this.router.navigate([payload.backlogItem ? '/collection' : '/overview']);
         });
     }
 
@@ -399,7 +391,7 @@ export class DetailComponent implements OnInit, OnDestroy {
     }
 
     returnToOverview() {
-        this.router.navigate([this.source === 'backlog' ? '/backlog' : '/overview']);
+        this.router.navigate([this.source === 'collection' ? '/collection' : '/overview']);
     }
 
     addPlaytimeHours(hours: number): void {
@@ -478,7 +470,7 @@ export class DetailComponent implements OnInit, OnDestroy {
                 mainQuestDone: rawValue.mainQuestDone ? 1 : 0,
                 fav: rawValue.fav ? 1 : 0,
                 replay: rawValue.replay ? 1 : 0,
-                backlogItem: rawValue.backlogItem ? 1 : 0,
+                backlogItem: rawValue.backlogItem,
                 canceled: rawValue.canceled ? 1 : 0
             };
 

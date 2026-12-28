@@ -1,7 +1,7 @@
 <ng-template #toolbarTemplate>
     <div class="record-tools flex items-center justify-between w-full">
         <div class="flex flex-wrap items-center gap-2">
-            <p-button icon="pi pi-plus" [ariaLabel]="'backlog.add' | translate" (click)="openAdd()"></p-button>
+            <app-add-game source="overview" />
             <p-multiselect
                 [options]="filterOptions"
                 [(ngModel)]="selectedFilters"
@@ -70,6 +70,12 @@
                 <p-inputicon styleClass="pi pi-search" />
                 <input type="search" pInputText [placeholder]="'overview.search' | translate" [(ngModel)]="searchTerm" (keydown.enter)="onSearchEnter()" />
             </p-iconfield>
+            <app-page-help page="playthroughs">
+                <details class="mt-4">
+                    <summary class="cursor-pointer font-semibold mb-3">{{ 'overview.icon_legend' | translate }}</summary>
+                    <ng-container [ngTemplateOutlet]="legend" />
+                </details>
+            </app-page-help>
         </div>
     </div>
 </ng-template>
@@ -258,7 +264,7 @@
 
 <div><br /><br /><br /></div>
 
-<p-dialog [header]="'overview.icon_legend' | translate" [(visible)]="showLegend" [modal]="true" [style]="{ width: '28rem' }" [draggable]="false" [closable]="true" [dismissableMask]="true">
+<ng-template #legend>
     <div class="flex flex-col gap-4 text-sm">
         <div>
             <h3 class="text-base font-semibold mb-2">{{ 'overview.platforms' | translate }}</h3>
@@ -333,18 +339,18 @@
                 </div>
                 <div>
                     <ul class="list-disc list-inside ml-6" *ngIf="!dataDisplay.isRpgRarityEnabled()">
-                        <li><strong>85–89:</strong> {{ 'overview.bronze_tier' | translate }}</li>
-                        <li><strong>90–94:</strong> {{ 'overview.silver_tier' | translate }}</li>
-                        <li><strong>95–100:</strong> {{ 'overview.gold_tier' | translate }}</li>
+                        <li>{{ 'overview.bronze_tier' | translate }}</li>
+                        <li>{{ 'overview.silver_tier' | translate }}</li>
+                        <li>{{ 'overview.gold_tier' | translate }}</li>
                     </ul>
                     <ul class="list-disc list-inside ml-6" *ngIf="dataDisplay.isRpgRarityEnabled()">
-                        <li><strong>85–89:</strong> <span style="color: #4FC3F7">{{ 'overview.rare_tier' | translate }}</span></li>
-                        <li><strong>90–94:</strong> <span style="color: #BF5FFF">{{ 'overview.epic_tier' | translate }}</span></li>
-                        <li><strong>95–100:</strong> <span style="color: #FFD700">{{ 'overview.legendary_tier' | translate }}</span></li>
+                        <li><span style="color: #4FC3F7">{{ 'overview.rare_tier' | translate }}</span></li>
+                        <li><span style="color: #BF5FFF">{{ 'overview.epic_tier' | translate }}</span></li>
+                        <li><span style="color: #FFD700">{{ 'overview.legendary_tier' | translate }}</span></li>
                     </ul>
                     <p class="mt-1 text-gray-400 text-xs">{{ 'overview.score_scale_description' | translate }}</p>
                 </div>
             </div>
         </div>
     </div>
-</p-dialog>
+</ng-template>

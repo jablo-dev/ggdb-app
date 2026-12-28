@@ -10,6 +10,7 @@
     --accent: var(--primary-color);
 }
 header,
+.hint,
 .tools,
 .filters,
 .next div,
@@ -102,6 +103,9 @@ strong span {
         margin: 0 0 10px;
         background: #ffffff25;
     }
+}
+.hint {
+    justify-content: space-between;
 }
 p {
     color: var(--muted);

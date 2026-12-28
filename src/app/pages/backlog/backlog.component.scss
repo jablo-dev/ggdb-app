@@ -36,6 +36,7 @@ h2,
     width: 100%;
 }
 .search {
+    margin-left: auto;
     position: relative;
     min-width: 0;
 }
@@ -327,9 +328,21 @@ article {
         box-shadow: 0 6px 22px var(--soft);
     }
 }
+.copy app-collection-status {
+    justify-content: flex-start;
+    margin-top: 12px;
+}
+.shelf:not(.list) article {
+    display: flex;
+    flex-direction: column;
+    app-collection-status {
+        flex-direction: column;
+        padding: 0 4px 12px;
+    }
+}
 article a {
     display: block;
-    height: 100%;
+    flex: 1;
     border-radius: inherit;
     overflow: hidden;
 }
@@ -534,12 +547,21 @@ h3 {
     .summary {
         display: none;
     }
+    .list article {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    .list app-collection-status {
+        order: 3;
+        width: 100%;
+    }
     .filters {
+        flex-wrap: wrap;
         width: 100%;
         order: 3;
     }
     select {
-        flex: 1;
+        flex: 1 1 120px;
         max-width: none;
     }
     .controls .switch:not(.views) {

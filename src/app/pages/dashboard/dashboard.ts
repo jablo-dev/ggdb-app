@@ -47,7 +47,7 @@ export class Dashboard {
 
     constructor() {
         this.data.getAllRecords(this.data.getUsername()).subscribe((response) => {
-            this.records.set(Object.values(response).filter((r) => Number(r.backlogItem) !== 1 && Number(r.canceled) !== 1));
+            this.records.set(Object.values(response).filter((r) => !Number(r.backlogItem) && Number(r.canceled) !== 1));
         });
     }
 

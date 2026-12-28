@@ -1,50 +1,100 @@
-<div class="card">
-    <div class="flex justify-between items-center mb-4">
-        <h2 class="text-2xl font-bold m-0">Control Logs</h2>
-        <button pButton icon="pi pi-refresh" (click)="loadLogs()" label="Refresh" class="p-button-outlined"></button>
-    </div>
+﻿<section class="card" [attr.aria-busy]="loading">
+    <header>
+        <h2>{{ 'admin.title' | translate }}</h2>
+        <button pButton class="p-button-text" [icon]="tableView ? 'pi pi-calendar' : 'pi pi-list'"
+            [label]="(tableView ? 'admin.calendar' : 'admin.table') | translate" (click)="tableView = !tableView"></button>
+        <button pButton class="p-button-outlined" icon="pi pi-refresh" [disabled]="loading" (click)="loadLogs()"
+            [attr.aria-label]="'admin.refresh' | translate" [title]="'admin.refresh' | translate"></button>
+    </header>
 
-    <p-table [value]="logs" [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
-             currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-             [rowsPerPageOptions]="[10, 25, 50]" [responsiveLayout]="'scroll'"
-             sortField="timestamp" [sortOrder]="-1">
-        <ng-template pTemplate="header">
-            <tr>
-                <th pSortableColumn="timestamp" style="width: 20%">Timestamp <p-sortIcon field="timestamp"></p-sortIcon></th>
-                <th pSortableColumn="user" style="width: 15%">User <p-sortIcon field="user"></p-sortIcon></th>
-                <th pSortableColumn="action" style="width: 15%">Action <p-sortIcon field="action"></p-sortIcon></th>
-                <th style="width: 50%">Event</th>
-            </tr>
-        </ng-template>
-        <ng-template pTemplate="body" let-log>
-            <tr>
-                <td>{{ log.timestamp }}</td>
-                <td>{{ log.user }}</td>
-                <td>
-                    <p-tag [value]="log.action" [severity]="getSeverity(log.action)"></p-tag>
-                </td>
-                <td>
-                    <div [innerHTML]="formatLogMessage(log)"></div>
-                </td>
-            </tr>
-        </ng-template>
-        <ng-template pTemplate="emptymessage">
-            <tr>
-                <td colspan="4">No logs found.</td>
-            </tr>
-        </ng-template>
-    </p-table>
-</div>
-
-<div *ngIf="selectedDetails" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" (click)="selectedDetails = null">
-    <div class="bg-surface-0 dark:bg-surface-900 p-6 rounded-lg max-w-2xl w-full max-h-[80vh] overflow-auto shadow-xl" (click)="$event.stopPropagation()">
-        <div class="flex justify-between items-center mb-4">
-            <h3 class="text-xl font-bold">Action Details</h3>
-            <div class="flex gap-2">
-                <button pButton icon="pi pi-copy" (click)="copyToClipboard(selectedDetails)" tooltipPosition="bottom" pTooltip="Copy JSON" class="p-button-rounded p-button-text"></button>
-                <button pButton icon="pi pi-times" (click)="selectedDetails = null" class="p-button-rounded p-button-text"></button>
+    @if (tableView) {
+        <p-table [value]="logs" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]" responsiveLayout="scroll">
+            <ng-template pTemplate="header">
+                <tr>
+                    <th pSortableColumn="date">{{ 'admin.timestamp' | translate }} <p-sortIcon field="date" /></th>
+                    <th pSortableColumn="user">{{ 'admin.user' | translate }} <p-sortIcon field="user" /></th>
+                    <th pSortableColumn="action">{{ 'admin.action' | translate }} <p-sortIcon field="action" /></th>
+                    <th>{{ 'admin.details' | translate }}</th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-log>
+                <tr>
+                    <td>{{ log.timestamp }}</td>
+                    <td>{{ log.user }}</td>
+                    <td>{{ log.action }}</td>
+                    <td><ng-container *ngTemplateOutlet="details; context: { $implicit: log }" /></td>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage"><tr><td colspan="4">{{ 'admin.empty' | translate }}</td></tr></ng-template>
+        </p-table>
+    } @else {
+        @if (hasUndatedLogs) {
+            <p>{{ 'admin.undated' | translate }}</p>
+        }
+        <div class="workspace">
+            <div>
+                <nav>
+                    <h3 aria-live="polite">{{ monthFormat().format(selected()) }}</h3>
+                    <button pButton class="p-button-text" (click)="today()" [label]="'admin.today' | translate"></button>
+                    <button pButton class="p-button-text" icon="pi pi-chevron-left" [attr.aria-label]="'admin.previous' | translate" (click)="changeMonth(-1)"></button>
+                    <button pButton class="p-button-text" icon="pi pi-chevron-right" [attr.aria-label]="'admin.next' | translate" (click)="changeMonth(1)"></button>
+                </nav>
+                <div class="grid-days">
+                    @for (weekday of weekdays(); track $index) { <span class="weekday">{{ weekday }}</span> }
+                    @for (day of days(); track day.key) {
+                        <button class="day" [class.outside]="day.outside" [class.today]="day.today" [attr.aria-pressed]="day.selected"
+                            [attr.aria-label]="dayFormat().format(day.date) + ' · ' + ('admin.count' | translate: { count: day.count })"
+                            (click)="selected.set(day.date)">
+                            <span class="number">{{ day.date.getDate() }}</span>
+                            @if (day.count) { <span class="count">{{ day.count }}</span> }
+                            @for (log of day.preview; track $index) {
+                                <span class="preview" [attr.data-action]="log.action"
+                                    [title]="(log.label ? (log.label | translate) : log.action) + ' · ' + log.user">
+                                    <i class="pi pi-{{ log.icon }}" aria-hidden="true"></i>
+                                    <span>{{ log.user }}</span>
+                                </span>
+                            }
+                        </button>
+                    }
+                </div>
             </div>
+            <aside>
+                <h3 aria-live="polite">{{ dayFormat().format(selected()) }}</h3>
+                <p>{{ 'admin.count' | translate: { count: selectedLogs().length } }}</p>
+                <div class="timeline">
+                    @for (log of selectedLogs(); track $index) {
+                        <article [attr.data-action]="log.action">
+                            <i class="pi pi-{{ log.icon }}" aria-hidden="true"></i>
+                            <div>
+                                <div class="event-heading">
+                                    <strong>{{ log.label ? (log.label | translate) : log.action }}</strong>
+                                    <time>{{ log.date | date: 'HH:mm:ss' }}</time>
+                                </div>
+                                <div class="actor"><i class="pi pi-user" aria-hidden="true"></i>{{ log.user }}</div>
+                                <ng-container *ngTemplateOutlet="details; context: { $implicit: log }" />
+                            </div>
+                        </article>
+                    } @empty {
+                        <p>{{ (loading ? 'admin.loading' : 'admin.empty') | translate }}</p>
+                    }
+                </div>
+            </aside>
         </div>
-        <pre class="bg-surface-100 dark:bg-surface-800 p-4 rounded text-sm overflow-x-auto whitespace-pre-wrap break-all">{{ selectedDetails | json }}</pre>
-    </div>
-</div>
+    }
+</section>
+
+<ng-template #details let-log>
+    @if (log.details?.entry_name) {
+        <div class="game"><strong>{{ log.details.entry_name }}</strong>
+            @if (log.details.location) { · {{ log.details.location }} }
+            @if (log.details.total_score != null) { · {{ 'admin.score' | translate }} {{ log.details.total_score }} }
+        </div>
+    } @else if (log.message) { <div>{{ log.message }}</div> }
+    @if (log.details) {
+        <details>
+            <summary>{{ 'admin.details' | translate }}</summary>
+            <pre>{{ log.details | json }}</pre>
+            <button pButton class="p-button-text p-button-sm" icon="pi pi-copy" [label]="'admin.copy' | translate" (click)="copyDetails(log.details)"></button>
+        </details>
+    }
+</ng-template>

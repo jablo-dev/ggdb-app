@@ -63,7 +63,7 @@
 @media (max-width: 768px) {
     .record-tools {
         display: grid;
-        grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
     }
     .record-tools > div {
         display: contents;
@@ -76,6 +76,10 @@
     }
     .record-tools p-iconfield {
         grid-area: 1/3;
+        min-width: 0;
+    }
+    .record-tools app-page-help {
+        grid-area: 1/4;
     }
     .record-tools p-multiselect {
         grid-area: 1/2;
