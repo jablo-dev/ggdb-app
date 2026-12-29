@@ -1,0 +1,37 @@
+// Simple Icons 13.21.0 (CC0) and custom console symbols, subset with Fantasticon.
+// Match Bootstrap Icons' baseline and expose the glyph to clipboard canvas rendering.
+@font-face {
+    font-family: 'ggdb-platforms';
+    font-display: block;
+    src: url('../platforms.woff2') format('woff2');
+}
+
+.platform::before {
+    display: inline-block;
+    font-family: 'ggdb-platforms';
+    font-style: normal;
+    font-weight: normal;
+    line-height: 1;
+    vertical-align: -0.125em;
+    -webkit-font-smoothing: antialiased;
+}
+
+.platform-3ds::before { content: "\f113"; }
+.platform-atari::before { content: "\f112"; }
+.platform-battledotnet::before { content: "\f111"; }
+.platform-dreamcast::before { content: "\f110"; }
+.platform-ds::before { content: "\f10f"; }
+.platform-ea::before { content: "\f10e"; }
+.platform-epicgames::before { content: "\f10d"; }
+.platform-gameboy::before { content: "\f10c"; }
+.platform-gba::before { content: "\f10b"; }
+.platform-gogdotcom::before { content: "\f10a"; }
+.platform-n64::before { content: "\f109"; }
+.platform-nes::before { content: "\f108"; }
+.platform-nintendogamecube::before { content: "\f107"; }
+.platform-saturn::before { content: "\f106"; }
+.platform-sega::before { content: "\f105"; }
+.platform-snes::before { content: "\f104"; }
+.platform-ubisoft::before { content: "\f103"; }
+.platform-wii::before { content: "\f102"; }
+.platform-wiiu::before { content: "\f101"; }

@@ -113,16 +113,32 @@ export class DataDisplayService {
     getPlatformIconClass(location: string): string {
         switch (location) {
             case 'STEAM': return 'bi bi-steam';
-            case 'BATTLE_NET':
-            case 'EPIC_GAMES':
-            case 'EA_PLAY':
-            case 'UPLAY':
-            case 'GOG': return 'bi bi-pc-display';
+            case 'BATTLE_NET': return 'platform platform-battledotnet';
+            case 'EPIC_GAMES': return 'platform platform-epicgames';
+            case 'EA_PLAY': return 'platform platform-ea';
+            case 'UPLAY': return 'platform platform-ubisoft';
+            case 'GOG': return 'platform platform-gogdotcom';
+            case 'NINTENDO_3DS': return 'platform platform-3ds';
+            case 'NINTENDO_DS': return 'platform platform-ds';
+            case 'GBA': return 'platform platform-gba';
+            case 'GAME_BOY': return 'platform platform-gameboy';
+            case 'NES': return 'platform platform-nes';
+            case 'SNES': return 'platform platform-snes';
+            case 'N64': return 'platform platform-n64';
+            case 'GAMECUBE': return 'platform platform-nintendogamecube';
+            case 'WII': return 'platform platform-wii';
+            case 'WII_U': return 'platform platform-wiiu';
+            case 'GENESIS': return 'platform platform-sega';
+            case 'SATURN': return 'platform platform-saturn';
+            case 'DREAMCAST': return 'platform platform-dreamcast';
+            case 'ATARI_2600': return 'platform platform-atari';
 
             case 'PLAYSTATION_1':
             case 'PLAYSTATION_2':
             case 'PLAYSTATION_3':
             case 'PLAYSTATION_4':
+            case 'PS_VITA':
+            case 'PSP':
             case 'PLAYSTATION': return 'bi bi-playstation';
 
             case 'XBOX':
@@ -130,24 +146,6 @@ export class DataDisplayService {
             case 'XBOX_360':
             case 'XBOX_ORIGINAL':
             case 'XBOX_GAME_PASS': return 'bi bi-xbox';
-
-            case 'PS_VITA':
-            case 'PSP':
-            case 'NINTENDO_3DS':
-            case 'NINTENDO_DS':
-            case 'GBA':
-            case 'GAME_BOY': return 'bi bi-device-hdd';
-
-            case 'NES':
-            case 'SNES':
-            case 'N64':
-            case 'GAMECUBE':
-            case 'WII':
-            case 'WII_U':
-            case 'GENESIS':
-            case 'SATURN':
-            case 'DREAMCAST':
-            case 'ATARI_2600': return 'bi bi-controller';
 
             case 'NINTENDO_CONSOLE':
             case 'NINTENDO_CONSOLE2': return 'bi bi-nintendo-switch';

@@ -285,18 +285,12 @@
                     <i class="bi bi-nintendo-switch text-primary"></i>
                     <span>Switch</span>
                 </div>
-                <div class="flex items-center gap-2">
-                    <i class="bi bi-controller text-primary"></i>
-                    <span>{{ 'overview.platform_names.retro' | translate }}</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <i class="bi bi-device-hdd text-primary"></i>
-                    <span>{{ 'overview.platform_names.handhelds' | translate }}</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <i class="bi bi-pc-display text-primary"></i>
-                    <span>{{ 'overview.platform_names.pc' | translate }}</span>
-                </div>
+                @for (platform of legendPlatforms; track platform) {
+                    <div class="flex items-center gap-2">
+                        <i [ngClass]="dataDisplay.getPlatformIconClass(platform)" class="text-primary"></i>
+                        <span>{{ dataDisplay.getPlatformLabel(platform) }}</span>
+                    </div>
+                }
                 <div class="flex items-center gap-2">
                     <i class="bi bi-disc text-primary"></i>
                     <span>{{ 'overview.platform_names.other' | translate }}</span>

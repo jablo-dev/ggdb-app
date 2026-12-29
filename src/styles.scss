@@ -3,6 +3,7 @@
 @use './assets/layout/layout.scss';
 @use './assets/layout/more-animations.scss';
 @use 'primeicons/primeicons.css';
+@use './assets/layout/platforms';
 
 .layout-wrapper {
     overflow: hidden !important;

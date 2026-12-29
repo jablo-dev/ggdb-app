@@ -54,6 +54,12 @@ export class OverviewComponent implements OnInit, OnDestroy {
     private readonly toolbarService = inject(ToolbarService);
     readonly dataDisplay = inject(DataDisplayService);
 
+    readonly legendPlatforms = [
+        'BATTLE_NET', 'EPIC_GAMES', 'EA_PLAY', 'UPLAY', 'GOG', 'ATARI_2600',
+        'GAME_BOY', 'GBA', 'NINTENDO_DS', 'NINTENDO_3DS', 'NES', 'SNES', 'N64',
+        'GAMECUBE', 'WII', 'WII_U', 'GENESIS', 'SATURN', 'DREAMCAST'
+    ];
+
     groupedGameRecords: GameRecordGroup[] = [];
     visibleTableRecords: GameRecordGroup[] = [];
     visibleCardRecords: GameRecordGroup[] = [];
