@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { SelectModule } from 'primeng/select';
 import { ProfileConfiguratorComponent } from './profile-configurator.component';
+import { PlaythroughExportComponent } from './playthrough-export.component';
 import { LayoutService } from '../../layout/service/layout.service';
 import { DataService } from '../../service/data.service';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -11,7 +12,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, FormsModule, ToggleSwitchModule, SelectModule, ProfileConfiguratorComponent, TranslatePipe],
+  imports: [CommonModule, FormsModule, ToggleSwitchModule, SelectModule, ProfileConfiguratorComponent, PlaythroughExportComponent, TranslatePipe],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.scss'
 })

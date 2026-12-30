@@ -79,8 +79,16 @@ export class Login {
     }
 
     toggleInfo(): void {
+        this.showPatchnotes = false;
         this.isInfoVisible = !this.isInfoVisible;
         localStorage.setItem('ggdb-login-info-visible', this.isInfoVisible.toString());
+    }
+
+    openPatchnotes(): void {
+        if (!this.isInfoVisible) {
+            this.toggleInfo();
+        }
+        this.showPatchnotes = true;
     }
 
     loadPatchnotes() {

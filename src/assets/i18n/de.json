@@ -116,6 +116,23 @@
             }
         }
     },
+    "export": {
+        "title": "Spieldurchläufe exportieren",
+        "loading": "Spieldurchläufe werden geladen…",
+        "error": "Spieldurchläufe konnten nicht geladen werden. Lade die Seite erneut.",
+        "empty": "Du hast noch keine Spieldurchläufe zum Exportieren.",
+        "format": "Dateiformat",
+        "year": "Abschlussjahr",
+        "all": "Alle Jahre",
+        "required": "Immer enthalten",
+        "optional": "Optionale Felder",
+        "download": "Herunterladen",
+        "name": "Name",
+        "endDate": "Enddatum",
+        "totalScore": "Gesamtwertung",
+        "created": "Erstellt am",
+        "minutes": "Spielzeit (Minuten)"
+    },
     "profile": {
         "title": "Einstellungen",
         "description": "Passe Sprache, Zeiterfassung und Darstellung an.",

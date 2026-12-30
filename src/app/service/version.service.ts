@@ -4,7 +4,7 @@ import { Injectable } from '@angular/core';
     providedIn: 'root'
 })
 export class VersionService {
-    private readonly version = '4.5.1';
+    private readonly version = '4.5.2';
 
     getVersion(): string {
         return this.version;

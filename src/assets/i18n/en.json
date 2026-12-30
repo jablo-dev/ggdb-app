@@ -116,6 +116,23 @@
             }
         }
     },
+    "export": {
+        "title": "Export playthroughs",
+        "loading": "Loading playthroughs…",
+        "error": "Couldn’t load your playthroughs. Reload the page to try again.",
+        "empty": "You have no playthroughs to export.",
+        "format": "File format",
+        "year": "End year",
+        "all": "All years",
+        "required": "Always included",
+        "optional": "Optional fields",
+        "download": "Download",
+        "name": "Name",
+        "endDate": "End date",
+        "totalScore": "Total score",
+        "created": "Created on",
+        "minutes": "Playtime (minutes)"
+    },
     "profile": {
         "title": "Settings",
         "description": "Choose your language, tracking preferences and appearance.",
