@@ -1,0 +1,52 @@
+<details class="border border-surface-200 dark:border-surface-700 rounded-lg p-3">
+    <summary class="cursor-pointer font-medium">{{ 'export.title' | translate }}</summary>
+    <div class="mt-4 flex flex-col gap-4">
+        @if (records() === undefined) {
+            <span role="status">{{ 'export.loading' | translate }}</span>
+        } @else if (records() === null) {
+            <span role="alert">{{ 'export.error' | translate }}</span>
+        } @else if (!records()?.length) {
+            <span>{{ 'export.empty' | translate }}</span>
+        } @else {
+            <div class="flex flex-wrap gap-4">
+                <label class="flex flex-col gap-1 grow">
+                    {{ 'export.format' | translate }}
+                    <select class="bg-transparent border border-surface-300 dark:border-surface-600 rounded-md p-2" [(ngModel)]="format">
+                        <option value="csv">CSV (.csv)</option>
+                        <option value="txt">TXT (.txt)</option>
+                    </select>
+                </label>
+                <label class="flex flex-col gap-1 grow">
+                    {{ 'export.year' | translate }}
+                    <select class="bg-transparent border border-surface-300 dark:border-surface-600 rounded-md p-2" [(ngModel)]="year">
+                        <option value="">{{ 'export.all' | translate }}</option>
+                        @for (y of years(); track y) {
+                            <option [value]="y">{{ y }}</option>
+                        }
+                    </select>
+                </label>
+            </div>
+            <div>
+                <div class="font-medium mb-2">{{ 'export.required' | translate }}</div>
+                <div class="flex flex-wrap gap-2">
+                    @for (label of requiredLabels; track label) {
+                        <span class="rounded-md bg-surface-100 dark:bg-surface-800 px-2 py-1 text-sm">{{ label | translate }}</span>
+                    }
+                </div>
+            </div>
+            <fieldset>
+                <legend class="font-medium mb-2">{{ 'export.optional' | translate }}</legend>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    @for (field of fields; track field) {
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" [(ngModel)]="selected[field]" class="size-4 accent-primary" />
+                            {{ labels[field] | translate }}
+                        </label>
+                    }
+                </div>
+            </fieldset>
+            <p-button icon="pi pi-download" [disabled]="!matches().length"
+                [label]="('export.download' | translate) + ' (' + matches().length + ')'" (onClick)="download()" />
+        }
+    </div>
+</details>
