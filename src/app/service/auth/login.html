@@ -155,13 +155,14 @@
                         <span *ngIf="isLatestMajor" class="bg-primary text-primary-contrast text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider animate-blink">Major Update!</span>
                         <button
                             pButton
-                            icon="pi pi-receipt"
                             class="p-button-rounded p-button-text p-button-sm p-button-secondary"
                             pTooltip="Patch Notes"
                             tooltipPosition="top"
-                            pButtonLabel=""
                             (click)="showPatchnotes = true"
-                        >View Patch Notes</button>
+                        >
+                            <i pButtonIcon class="pi pi-receipt" aria-hidden="true"></i>
+                            <span pButtonLabel>View Patch Notes</span>
+                        </button>
                         <button
                             *ngIf="!isInfoVisible"
                             pButton
