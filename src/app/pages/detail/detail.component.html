@@ -7,54 +7,48 @@
                 *ngIf="!formEditable || !form.get('id')?.value"
                 pButton
                 type="button"
-                icon="pi pi-arrow-left"
                 class="p-button-secondary"
                 [attr.aria-label]="'detail.return' | translate"
                 pTooltip="{{ 'detail.return' | translate }}"
                 tooltipPosition="top"
                 (click)="returnToOverview()"
-            ></button>
+            ><i pButtonIcon class="pi pi-arrow-left" aria-hidden="true"></i></button>
 
             <!-- Save New -->
             <button
                 *ngIf="formEditable && !form.get('id')?.value"
                 pButton
                 type="button"
-                icon="pi pi-save"
                 [attr.aria-label]="(form.get('backlogItem')?.value ? 'backlog.add' : 'detail.save_playthrough') | translate"
                 pTooltip="{{ (form.get('backlogItem')?.value ? 'backlog.add' : 'detail.save_playthrough') | translate }}"
                 tooltipPosition="top"
-                label="{{ 'detail.save' | translate }}"
                 (click)="save()"
                 [disabled]="form.invalid || saving"
-            ></button>
+            ><i pButtonIcon class="pi pi-save" aria-hidden="true"></i><span pButtonLabel>{{ 'detail.save' | translate }}</span></button>
 
             <!-- Reset -->
             <button
                 *ngIf="formEditable && !form.get('id')?.value"
                 pButton
                 type="button"
-                icon="pi pi-refresh"
                 class="p-button-secondary"
                 [attr.aria-label]="'detail.reset' | translate"
                 pTooltip="{{ 'detail.reset' | translate }}"
-                label="{{ 'detail.reset' | translate }}"
                 tooltipPosition="top"
                 (click)="reset()"
-            ></button>
+            ><i pButtonIcon class="pi pi-refresh" aria-hidden="true"></i><span pButtonLabel>{{ 'detail.reset' | translate }}</span></button>
 
             <!-- Edit -->
             <button
                 *ngIf="!formEditable && form.get('id')?.value"
                 pButton
                 type="button"
-                icon="pi pi-file-edit"
                 class="p-button-secondary"
                 [attr.aria-label]="'detail.edit' | translate"
                 pTooltip="{{ 'detail.edit' | translate }}"
                 tooltipPosition="top"
                 (click)="toggleEdit()"
-            ></button>
+            ><i pButtonIcon class="pi pi-file-edit" aria-hidden="true"></i></button>
 
             <!-- Copy to Clipboard -->
             <button
@@ -62,94 +56,84 @@
                 pButton
                 type="button"
                 [attr.aria-label]="'detail.copy_to_clipboard' | translate"
-                [icon]="isGeneratingCard ? 'pi pi-spin pi-spinner' : 'pi pi-copy'"
                 class="p-button-secondary"
                 pTooltip="{{ isGeneratingCard ? ('detail.generating_card' | translate) : ('detail.copy_to_clipboard' | translate) }}"
                 tooltipPosition="top"
                 (click)="copyCardToClipboard()"
                 [disabled]="isGeneratingCard"
-            ></button>
+            ><i pButtonIcon [class]="isGeneratingCard ? 'pi pi-spin pi-spinner' : 'pi pi-copy'" aria-hidden="true"></i></button>
 
             <!-- Save Changes -->
             <button
                 *ngIf="formEditable && form.get('id')?.value"
                 pButton
                 type="button"
-                icon="pi pi-check"
                 [attr.aria-label]="'detail.save_changes' | translate"
                 pTooltip="{{ 'detail.save_changes' | translate }}"
                 tooltipPosition="top"
                 (click)="save()"
                 [disabled]="form.invalid || saving"
-            ></button>
+            ><i pButtonIcon class="pi pi-check" aria-hidden="true"></i></button>
 
             <!-- Cancel -->
             <button
                 *ngIf="formEditable && form.get('id')?.value"
                 pButton
                 type="button"
-                icon="pi pi-times"
                 class="p-button-secondary"
                 [attr.aria-label]="'detail.cancel_editing' | translate"
                 pTooltip="{{ 'detail.cancel_editing' | translate }}"
                 tooltipPosition="top"
                 (click)="toggleEdit()"
-            ></button>
+            ><i pButtonIcon class="pi pi-times" aria-hidden="true"></i></button>
 
             <!-- Delete -->
             <button
                 *ngIf="formEditable && form.get('id')?.value"
                 pButton
                 type="button"
-                icon="pi pi-trash"
                 class="p-button-danger"
                 [attr.aria-label]="'detail.delete' | translate"
                 pTooltip="{{ 'detail.delete' | translate }}"
                 tooltipPosition="top"
                 (click)="confirmDelete()"
-            ></button>
+            ><i pButtonIcon class="pi pi-trash" aria-hidden="true"></i></button>
 
             <!-- Select Cover Image -->
             <button
                 *ngIf="formEditable"
                 pButton
                 type="button"
-                icon="pi pi-image"
                 class="p-button-secondary"
                 [attr.aria-label]="'detail.select_cover_image' | translate"
                 pTooltip="{{ 'detail.select_cover_image' | translate }}"
                 tooltipPosition="top"
-                label="{{ 'detail.cover' | translate }}"
                 (click)="openCoverDialog()"
-            ></button>
+            ><i pButtonIcon class="pi pi-image" aria-hidden="true"></i><span pButtonLabel>{{ 'detail.cover' | translate }}</span></button>
 
             <!-- Finish Game -->
             <button
                 *ngIf="form.get('id')?.value && form.get('backlogItem')?.value"
                 pButton
                 type="button"
-                icon="pi pi-check-circle"
                 class="p-button-success"
                 [attr.aria-label]="'detail.finish_game' | translate"
                 pTooltip="{{ 'detail.finish_game' | translate }}"
                 tooltipPosition="top"
-                label="{{ 'detail.finish_game_label' | translate }}"
                 (click)="finishGame()"
-            ></button>
+            ><i pButtonIcon class="pi pi-check-circle" aria-hidden="true"></i><span pButtonLabel>{{ 'detail.finish_game_label' | translate }}</span></button>
 
             <!-- Cancel Game -->
             <button
                 *ngIf="form.get('id')?.value && form.get('backlogItem')?.value"
                 pButton
                 type="button"
-                icon="pi pi-times-circle"
                 class="p-button-danger"
                 [attr.aria-label]="'detail.cancel_game' | translate"
                 pTooltip="{{ 'detail.cancel_game' | translate }}"
                 tooltipPosition="top"
-                label="{{ 'detail.cancel_game_label' | translate }}"
                 (click)="cancelGame()"
-            ></button>
+            ><i pButtonIcon class="pi pi-times-circle" aria-hidden="true"></i><span pButtonLabel>{{ 'detail.cancel_game_label' | translate }}</span></button>
         </div>
         <div class="preview" *ngIf="!form.get('backlogItem')?.value">
             @let score = totalScore;
@@ -177,19 +161,19 @@
                     <div class="fields">
                         <div class="field">
                             <label for="input-name">{{ 'detail.name' | translate }} <b>*</b></label>
-                            <p-autoComplete
+                            <p-autocomplete
                                 id="name"
                                 inputId="input-name"
                                 formControlName="name"
                                 [suggestions]="gameSuggestions"
                                 (completeMethod)="searchGames($event)"
-                                field="name"
-                                [optionValue]="'name'"
+                                optionLabel="name"
+                                optionValue="name"
                                 [fluid]="true"
                                 appendTo="body"
                                 [delay]="300"
-                                [minLength]="2"
-                            ></p-autoComplete>
+                                [minQueryLength]="2"
+                            ></p-autocomplete>
                         </div>
                         <div class="field">
                             <label for="input-type">{{ 'detail.type' | translate }} <b>*</b></label>
@@ -198,13 +182,13 @@
                         <div class="field">
                             <label for="input-location">{{ 'detail.location' | translate }} <b>*</b></label>
                             <p-select id="location" inputId="input-location" formControlName="location" [options]="locationTypes" [filter]="true" placeholder="{{ 'detail.select_location' | translate }}" optionLabel="label" optionValue="value">
-                                <ng-template pTemplate="selectedItem" let-selectedOption>
+                                <ng-template #selecteditem let-selectedOption>
                                     <div class="flex items-center gap-2" *ngIf="selectedOption">
                                         <i [class]="dataDisplay.getPlatformIconClass(selectedOption.value)" class="text-primary"></i>
                                         <div>{{ selectedOption.label }}</div>
                                     </div>
                                 </ng-template>
-                                <ng-template pTemplate="item" let-location>
+                                <ng-template #item let-location>
                                     <div class="flex items-center gap-2">
                                         <i [class]="dataDisplay.getPlatformIconClass(location.value)" class="text-primary"></i>
                                         <div>{{ location.label }}</div>
@@ -240,19 +224,19 @@
                         }
                         <label class="flag" for="mainQuestDone" *ngIf="!form.get('backlogItem')?.value">
                             <i class="bi bi-flag-fill"></i>{{ 'detail.main_quest_finished' | translate }}
-                            <p-toggleSwitch inputId="mainQuestDone" formControlName="mainQuestDone"></p-toggleSwitch>
+                            <p-toggleswitch inputId="mainQuestDone" formControlName="mainQuestDone"></p-toggleswitch>
                         </label>
                         <label class="flag" for="fav">
                             <i class="bi bi-heart-fill"></i>{{ 'detail.favorite' | translate }}
-                            <p-toggleSwitch inputId="fav" formControlName="fav"></p-toggleSwitch>
+                            <p-toggleswitch inputId="fav" formControlName="fav"></p-toggleswitch>
                         </label>
                         <label class="flag" for="replay">
                             <i class="bi bi-arrow-repeat"></i>{{ 'detail.replay' | translate }}
-                            <p-toggleSwitch inputId="replay" formControlName="replay"></p-toggleSwitch>
+                            <p-toggleswitch inputId="replay" formControlName="replay"></p-toggleswitch>
                         </label>
                         <label class="flag" for="canceled" *ngIf="!form.get('backlogItem')?.value">
                             <i class="bi bi-x-circle"></i>{{ 'detail.canceled' | translate }}
-                            <p-toggleSwitch inputId="canceled" formControlName="canceled"></p-toggleSwitch>
+                            <p-toggleswitch inputId="canceled" formControlName="canceled"></p-toggleswitch>
                         </label>
                     </div>
                 </div>
@@ -263,7 +247,7 @@
             <strong>{{ formatPlaytime(form.get('playtime')?.value || 0) }}</strong>
             <label for="input-playtime">{{ 'detail.total_playtime' | translate }}</label>
             <div class="minutes">
-                <p-inputNumber
+                <p-inputnumber
                     id="playtime"
                     inputId="input-playtime"
                     formControlName="playtime"
@@ -272,13 +256,13 @@
                     class="flex-grow"
                     suffix="{{ 'detail.minutes' | translate }}"
                     [readonly]="!formEditable"
-                ></p-inputNumber>
+                ></p-inputnumber>
                 <p-button *ngIf="!formEditable" icon="pi pi-plus" [ariaLabel]="'detail.add_time' | translate" [rounded]="true" [text]="true" pTooltip="{{ 'detail.add_time' | translate }}" (click)="showPlaytimeDialog()"></p-button>
             </div>
             <div class="increments" *ngIf="formEditable">
-                <button pButton type="button" label="+1h" class="p-button-outlined p-button-sm" (click)="addPlaytimeHours(1)"></button>
-                <button pButton type="button" label="+5h" class="p-button-outlined p-button-sm" (click)="addPlaytimeHours(5)"></button>
-                <button pButton type="button" label="+10h" class="p-button-outlined p-button-sm" (click)="addPlaytimeHours(10)"></button>
+                <button pButton type="button" class="p-button-outlined p-button-sm" (click)="addPlaytimeHours(1)"><span pButtonLabel>+1h</span></button>
+                <button pButton type="button" class="p-button-outlined p-button-sm" (click)="addPlaytimeHours(5)"><span pButtonLabel>+5h</span></button>
+                <button pButton type="button" class="p-button-outlined p-button-sm" (click)="addPlaytimeHours(10)"><span pButtonLabel>+10h</span></button>
             </div>
         </section>
     </div>
@@ -306,7 +290,7 @@
                     >{{ 'detail.score_labels.' + field.replace('score', '') | translate }}
                 </h2>
                 <strong *ngIf="form.get(field + 'Enabled')?.value">{{ form.get(field)?.value }}<small>/10</small></strong>
-                <p-toggleSwitch [ariaLabelledBy]="field" [formControlName]="field + 'Enabled'"></p-toggleSwitch>
+                <p-toggleswitch [ariaLabelledBy]="field" [formControlName]="field + 'Enabled'"></p-toggleswitch>
             </div>
             <p>{{ scoreFieldComments[field] }}</p>
             <div class="meter" [style.--score]="form.get(field)?.value || 0">
@@ -324,7 +308,7 @@
 <p-dialog *ngIf="form" header="{{ 'detail.select_cover_image' | translate }}" [(visible)]="coverDialogVisible" [modal]="true" [style]="{ width: '80vw', maxWidth: '900px' }" [draggable]="false" [resizable]="false">
     <!-- Loading state -->
     <div *ngIf="coverSearchLoading" class="flex justify-center items-center py-12">
-        <p-progressSpinner strokeWidth="4" [style]="{ width: '50px', height: '50px' }"></p-progressSpinner>
+        <p-progressspinner strokeWidth="4" [style]="{ width: '50px', height: '50px' }"></p-progressspinner>
         <span class="ml-4 text-sm opacity-70">{{ 'detail.searching_igdb' | translate }}</span>
     </div>
 
@@ -349,18 +333,18 @@
             {{ 'detail.add_hours_desc' | translate: { name: form.get('name')?.value } }}
         </div>
         <div class="grid grid-cols-3 gap-2">
-            <button pButton type="button" label="+1h" class="p-button-outlined" (click)="quickAddAndSave(1)"></button>
-            <button pButton type="button" label="+2h" class="p-button-outlined" (click)="quickAddAndSave(2)"></button>
-            <button pButton type="button" label="+3h" class="p-button-outlined" (click)="quickAddAndSave(3)"></button>
-            <button pButton type="button" label="+5h" class="p-button-outlined" (click)="quickAddAndSave(5)"></button>
-            <button pButton type="button" label="+10h" class="p-button-outlined" (click)="quickAddAndSave(10)"></button>
-            <button pButton type="button" label="+20h" class="p-button-outlined" (click)="quickAddAndSave(20)"></button>
+            <button pButton type="button" class="p-button-outlined" (click)="quickAddAndSave(1)"><span pButtonLabel>+1h</span></button>
+            <button pButton type="button" class="p-button-outlined" (click)="quickAddAndSave(2)"><span pButtonLabel>+2h</span></button>
+            <button pButton type="button" class="p-button-outlined" (click)="quickAddAndSave(3)"><span pButtonLabel>+3h</span></button>
+            <button pButton type="button" class="p-button-outlined" (click)="quickAddAndSave(5)"><span pButtonLabel>+5h</span></button>
+            <button pButton type="button" class="p-button-outlined" (click)="quickAddAndSave(10)"><span pButtonLabel>+10h</span></button>
+            <button pButton type="button" class="p-button-outlined" (click)="quickAddAndSave(20)"><span pButtonLabel>+20h</span></button>
         </div>
         <div class="flex flex-col gap-2 mt-4 pt-4 border-t border-surface-200 dark:border-surface-700">
             <label class="text-sm font-medium">{{ 'detail.custom_hours' | translate }}</label>
             <div class="flex gap-2">
-                <p-inputNumber [(ngModel)]="customHoursToAdd" [min]="1" [showButtons]="true" class="flex-grow" [suffix]="' ' + ('detail.hrs' | translate)"></p-inputNumber>
-                <button pButton icon="pi pi-plus" (click)="quickAddAndSave(customHoursToAdd)"></button>
+                <p-inputnumber [(ngModel)]="customHoursToAdd" [min]="1" [showButtons]="true" class="flex-grow" [suffix]="' ' + ('detail.hrs' | translate)"></p-inputnumber>
+                <button pButton (click)="quickAddAndSave(customHoursToAdd)"><i pButtonIcon class="pi pi-plus" aria-hidden="true"></i></button>
             </div>
         </div>
     </div>
