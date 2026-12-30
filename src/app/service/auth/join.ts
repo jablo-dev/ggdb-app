@@ -71,7 +71,7 @@ import { ToastService } from '../toast.service';
                                     <input pInputText type="text" placeholder="Username" class="w-full md:w-[30rem] mb-4" [(ngModel)]="username" />
                                     <input pInputText type="email" placeholder="Email" class="w-full md:w-[30rem] mb-4" [(ngModel)]="email" />
                                     <input pInputText type="text" placeholder="Access Token" class="w-full md:w-[30rem] mb-4" [(ngModel)]="token" />
-                                    <p-password id="password" [(ngModel)]="password" placeholder="Password" [toggleMask]="true" [feedback]="false" [fluid]="true" styleClass="w-full md:w-[30rem] mb-8"> </p-password>
+                                    <p-password id="password" [(ngModel)]="password" placeholder="Password" [toggleMask]="true" [feedback]="false" [fluid]="true" class="w-full md:w-[30rem] mb-8"> </p-password>
                                     <p-button label="Join now!" styleClass="w-full md:w-[30rem]" (onClick)="register()" [disabled]="isSubmitting"></p-button>
                                 </div>
                             </div>

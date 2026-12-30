@@ -1,15 +1,14 @@
 ﻿<section class="card" [attr.aria-busy]="loading">
     <header>
         <h2>{{ 'admin.title' | translate }}</h2>
-        <button pButton class="p-button-text" [icon]="tableView ? 'pi pi-calendar' : 'pi pi-list'"
-            [label]="(tableView ? 'admin.calendar' : 'admin.table') | translate" (click)="tableView = !tableView"></button>
-        <button pButton class="p-button-outlined" icon="pi pi-refresh" [disabled]="loading" (click)="loadLogs()"
-            [attr.aria-label]="'admin.refresh' | translate" [title]="'admin.refresh' | translate"></button>
+        <button pButton class="p-button-text" (click)="tableView = !tableView"><i pButtonIcon [class]="tableView ? 'pi pi-calendar' : 'pi pi-list'" aria-hidden="true"></i><span pButtonLabel>{{ (tableView ? 'admin.calendar' : 'admin.table') | translate }}</span></button>
+        <button pButton class="p-button-outlined" [disabled]="loading" (click)="loadLogs()"
+            [attr.aria-label]="'admin.refresh' | translate" [title]="'admin.refresh' | translate"><i pButtonIcon class="pi pi-refresh" aria-hidden="true"></i></button>
     </header>
 
     @if (tableView) {
         <p-table [value]="logs" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]" responsiveLayout="scroll">
-            <ng-template pTemplate="header">
+            <ng-template #header>
                 <tr>
                     <th pSortableColumn="date">{{ 'admin.timestamp' | translate }} <p-sortIcon field="date" /></th>
                     <th pSortableColumn="user">{{ 'admin.user' | translate }} <p-sortIcon field="user" /></th>
@@ -17,7 +16,7 @@
                     <th>{{ 'admin.details' | translate }}</th>
                 </tr>
             </ng-template>
-            <ng-template pTemplate="body" let-log>
+            <ng-template #body let-log>
                 <tr>
                     <td>{{ log.timestamp }}</td>
                     <td>{{ log.user }}</td>
@@ -25,7 +24,7 @@
                     <td><ng-container *ngTemplateOutlet="details; context: { $implicit: log }" /></td>
                 </tr>
             </ng-template>
-            <ng-template pTemplate="emptymessage"><tr><td colspan="4">{{ 'admin.empty' | translate }}</td></tr></ng-template>
+            <ng-template #emptymessage><tr><td colspan="4">{{ 'admin.empty' | translate }}</td></tr></ng-template>
         </p-table>
     } @else {
         @if (hasUndatedLogs) {
@@ -35,9 +34,9 @@
             <div>
                 <nav>
                     <h3 aria-live="polite">{{ monthFormat().format(selected()) }}</h3>
-                    <button pButton class="p-button-text" (click)="today()" [label]="'admin.today' | translate"></button>
-                    <button pButton class="p-button-text" icon="pi pi-chevron-left" [attr.aria-label]="'admin.previous' | translate" (click)="changeMonth(-1)"></button>
-                    <button pButton class="p-button-text" icon="pi pi-chevron-right" [attr.aria-label]="'admin.next' | translate" (click)="changeMonth(1)"></button>
+                    <button pButton class="p-button-text" (click)="today()"><span pButtonLabel>{{ 'admin.today' | translate }}</span></button>
+                    <button pButton class="p-button-text" [attr.aria-label]="'admin.previous' | translate" (click)="changeMonth(-1)"><i pButtonIcon class="pi pi-chevron-left" aria-hidden="true"></i></button>
+                    <button pButton class="p-button-text" [attr.aria-label]="'admin.next' | translate" (click)="changeMonth(1)"><i pButtonIcon class="pi pi-chevron-right" aria-hidden="true"></i></button>
                 </nav>
                 <div class="grid-days">
                     @for (weekday of weekdays(); track $index) { <span class="weekday">{{ weekday }}</span> }
@@ -94,7 +93,7 @@
         <details>
             <summary>{{ 'admin.details' | translate }}</summary>
             <pre>{{ log.details | json }}</pre>
-            <button pButton class="p-button-text p-button-sm" icon="pi pi-copy" [label]="'admin.copy' | translate" (click)="copyDetails(log.details)"></button>
+            <button pButton class="p-button-text p-button-sm" (click)="copyDetails(log.details)"><i pButtonIcon class="pi pi-copy" aria-hidden="true"></i><span pButtonLabel>{{ 'admin.copy' | translate }}</span></button>
         </details>
     }
 </ng-template>

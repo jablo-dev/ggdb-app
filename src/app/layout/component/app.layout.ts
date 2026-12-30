@@ -15,7 +15,7 @@ import { ToolbarService } from '../../service/toolbar.service';
     template: `
         <div class="layout-wrapper" [ngClass]="containerClass">
             <app-topbar></app-topbar>
-            <p-confirmDialog></p-confirmDialog>
+            <p-confirmdialog></p-confirmdialog>
             <div class="layout-main-container" [ngClass]="{
                 'has-sub-topbar': toolbarService.hasToolbar$ | async
             }">

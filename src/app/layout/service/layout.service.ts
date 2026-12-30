@@ -1,10 +1,10 @@
 import { Injectable, effect, signal, computed, inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Subject } from 'rxjs';
-import { $t, updatePreset, updateSurfacePalette } from '@primeng/themes';
-import Aura from '@primeng/themes/aura';
-import Lara from '@primeng/themes/lara';
-import Nora from '@primeng/themes/nora';
+import { $t, updatePreset, updateSurfacePalette } from '@primeuix/themes';
+import Aura from '@primeuix/themes/aura';
+import Lara from '@primeuix/themes/lara';
+import Nora from '@primeuix/themes/nora';
 
 const presets = {
     Aura,
@@ -409,7 +409,7 @@ export class LayoutService {
         $t()
             .preset(preset)
             .preset(this.getPresetExt())
-            .surfacePalette(surfacePalette)
+            .surfacePalette(surfacePalette ?? {})
             .use({ useDefaultOptions: true });
 
         // Apply Dark Mode

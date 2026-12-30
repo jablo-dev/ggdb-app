@@ -1,3 +1,5 @@
+@use 'sass:list';
+
 :host,
 .detail-tools {
     --accent: color-mix(in srgb, var(--primary-color) 68%, black);
@@ -386,9 +388,14 @@ p-toggleswitch {
     &::after {
         content: '';
         position: absolute;
-        // Eight interior stops between the minimum and maximum.
-        inset: 0 calc(50% / 9);
-        background: radial-gradient(circle, var(--text-color-secondary) 1px, transparent 1.5px) center / calc(100% / 8) 100%;
+        inset: 0;
+        // Position each stop on the full rail so tile rounding can't shift the dots.
+        $dots: ();
+        @for $step from 1 through 8 {
+            $position: calc($step * 100% / 9);
+            $dots: list.append($dots, radial-gradient(circle at $position center, var(--text-color-secondary) 1px, transparent 1.5px), comma);
+        }
+        background: $dots;
         opacity: 0.5;
     }
     div {
@@ -435,6 +442,8 @@ p-toggleswitch {
     width: 100%;
     height: 100%;
     margin: 0;
+    padding: 0;
+    border: 0;
     background: transparent;
     cursor: pointer;
     &:disabled {

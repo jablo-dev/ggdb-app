@@ -12,20 +12,20 @@
                 [selectedItemsLabel]="'overview.filter' | translate"
                 [filter]="false"
                 (onChange)="filterRecords()"
-                styleClass="w-44"
+                class="w-44"
                 display="chip"
                 [showToggleAll]="false"
                 [showHeader]="false"
                 [panelStyle]="{ 'max-height': '300px' }"
                 [appendTo]="'body'"
             >
-                <ng-template let-value pTemplate="selectedItems">
+                <ng-template let-value #selecteditems>
                     <div class="flex items-center gap-2 text-surface-600 dark:text-surface-400">
                         <i class="pi pi-filter"></i>
                         <span>{{ selectedFiltersLabel }}</span>
                     </div>
                 </ng-template>
-                <ng-template let-option pTemplate="item">
+                <ng-template let-option #item>
                     <div class="flex items-center gap-2">
                         <i [class]="option.icon" [ngClass]="{'text-primary': option.value === 'all', 'text-yellow-400': option.value === 'fav', 'text-red-500': option.value === 'canceled'}"></i>
                         <span>{{ option.label }}</span>
@@ -40,16 +40,16 @@
                     optionLabel="label"
                     optionValue="value"
                     (onChange)="onSortChange()"
-                    styleClass="w-56"
+                    class="w-56"
                     [appendTo]="'body'"
                 >
-                    <ng-template let-value pTemplate="selectedItem">
+                    <ng-template let-value #selecteditem>
                         <div class="flex items-center gap-2 text-surface-600 dark:text-surface-400">
                             <i class="pi pi-sort-alt"></i>
                             <span>{{ value.label }}</span>
                         </div>
                     </ng-template>
-                    <ng-template let-option pTemplate="item">
+                    <ng-template let-option #item>
                         <div class="flex items-center gap-2">
                             <i [class]="option.icon" class="text-primary"></i>
                             <span>{{ option.label }}</span>
@@ -67,7 +67,7 @@
             </div>
 
             <p-iconfield>
-                <p-inputicon styleClass="pi pi-search" />
+                <p-inputicon class="pi pi-search" />
                 <input type="search" pInputText [placeholder]="'overview.search' | translate" [(ngModel)]="searchTerm" (keydown.enter)="onSearchEnter()" />
             </p-iconfield>
             <app-page-help page="playthroughs">
@@ -107,8 +107,8 @@
 
     <ng-container *ngIf="displayMode === 'Timeline'">
         <div class="timeline-container mt-4 px-4 hidden sm:block">
-            <p-timeline [value]="timelineRecords" align="alternate" styleClass="custom-timeline">
-                <ng-template pTemplate="marker" let-event>
+            <p-timeline [value]="timelineRecords" align="alternate" class="custom-timeline">
+                <ng-template #marker let-event>
                     <div
                         *ngIf="event.isYearHeader; else normalMarker"
                         class="flex items-center justify-center bg-surface-100 dark:bg-surface-800 text-primary font-bold rounded-md px-3 py-1.5 shadow-sm border border-primary/20 z-10 cursor-pointer hover:bg-primary hover:text-white transition-all min-w-[60px]"
@@ -125,13 +125,13 @@
                     </ng-template>
                 </ng-template>
 
-                <ng-template pTemplate="opposite" let-event>
+                <ng-template #opposite let-event>
                     <div *ngIf="!event.isYearHeader" class="text-xl font-bold text-primary opacity-60 mt-1">
                         {{ event.date | date: 'MMMM yyyy' }}
                     </div>
                 </ng-template>
 
-                <ng-template pTemplate="content" let-event>
+                <ng-template #content let-event>
                     <div *ngIf="!event.isYearHeader" class="flex flex-col gap-4 mb-8">
                         <div *ngFor="let record of event.monthRecords">
                             <app-entry-card [gameRecord]="record"></app-entry-card>
@@ -143,8 +143,8 @@
     </ng-container>
 
     <div *ngIf="displayMode === 'Table'" class="table-container hidden sm:block">
-        <p-table #dt [value]="visibleTableRecords" dataKey="id" scrollable="true" scrollHeight="flex" styleClass="custom-scroll sticky-header p-datatable-sm w-full border-none">
-            <ng-template pTemplate="header">
+        <p-table #dt [value]="visibleTableRecords" dataKey="id" scrollable="true" scrollHeight="flex" class="custom-scroll sticky-header p-datatable-sm w-full border-none">
+            <ng-template #header>
                 <tr class="text-base font-bold">
                     <th class="w-[80px] py-4 text-center text-primary cursor-pointer hover:bg-primary/10 transition-colors" (click)="sort('score')">
                         <div class="flex items-center justify-center gap-2">
@@ -170,7 +170,7 @@
                 </tr>
             </ng-template>
 
-            <ng-template pTemplate="body" let-group>
+            <ng-template #body let-group>
                 <tr *ngIf="group.year !== null" class="cursor-pointer" (click)="toggleYearCollapse(group.year)">
                     <td colspan="6" class="year-header py-3 px-6 bg-surface-100 dark:bg-surface-800 text-lg font-bold border-b border-primary/20 hover:bg-surface-200 dark:hover:bg-surface-700 transition-colors">
                         <div class="flex items-center justify-between w-full">
@@ -250,7 +250,7 @@
                 </tr>
             </ng-template>
 
-            <ng-template pTemplate="emptymessage">
+            <ng-template #emptymessage>
                 <tr>
                     <td colspan="6" class="text-center py-8 opacity-50">{{ 'overview.no_games_found' | translate }}</td>
                 </tr>

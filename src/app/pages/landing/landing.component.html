@@ -16,20 +16,12 @@
                 <div class="hero-buttons">
                     <button pButton
                             class="get-started-btn"
-                            label="Get Started"
-                            icon="pi pi-arrow-right"
-                            iconPos="right"
-                            (click)="navigateToAuth()">
-                    </button>
+                            (click)="navigateToAuth()"><span pButtonLabel>Get Started</span><i pButtonIcon class="pi pi-arrow-right" aria-hidden="true"></i></button>
                     <button pButton
                             class="learn-more-btn"
-                            label="Learn More"
-                            icon="pi pi-chevron-down"
-                            iconPos="right"
                             severity="secondary"
                             [outlined]="true"
-                            (click)="scrollToFeatures()">
-                    </button>
+                            (click)="scrollToFeatures()"><span pButtonLabel>Learn More</span><i pButtonIcon class="pi pi-chevron-down" aria-hidden="true"></i></button>
                 </div>
             </div>
             <div class="hero-visual">
@@ -136,11 +128,7 @@
             </div>
             <button pButton
                     class="cta-button"
-                    label="Request Invite"
-                    icon="pi pi-envelope"
-                    iconPos="right"
-                    (click)="navigateToAuth()">
-            </button>
+                    (click)="navigateToAuth()"><span pButtonLabel>Request Invite</span><i pButtonIcon class="pi pi-envelope" aria-hidden="true"></i></button>
         </div>
     </section>
 </div>

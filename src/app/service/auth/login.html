@@ -1,7 +1,7 @@
 ﻿<div class="flex flex-col md:flex-row min-h-screen">
     <!-- Left Half: Application Info (Scrollable) -->
     <div *ngIf="isInfoVisible" class="hidden md:flex md:w-1/2 bg-surface-50 dark:bg-surface-950 overflow-y-auto h-screen border-r border-surface-200 dark:border-surface-800 relative">
-        <button pButton icon="pi pi-times" class="p-button-rounded p-button-text p-button-sm absolute top-4 left-4 z-20" (click)="toggleInfo()"></button>
+        <button pButton class="p-button-rounded p-button-text p-button-sm absolute top-4 left-4 z-20" (click)="toggleInfo()"><i pButtonIcon class="pi pi-times" aria-hidden="true"></i></button>
         <div class="p-12 w-full min-h-full flex flex-col items-center">
             <div class="max-w-2xl mx-auto relative w-full my-auto py-8">
 
@@ -66,11 +66,9 @@
                         <h2 class="text-3xl font-bold text-surface-900 dark:text-surface-0">Patch Notes</h2>
                         <button
                             pButton
-                            icon="pi pi-arrow-left"
-                            label="Return"
                             class="p-button-outlined p-button-sm"
                             (click)="showPatchnotes = false"
-                        ></button>
+                        ><i pButtonIcon class="pi pi-arrow-left" aria-hidden="true"></i><span pButtonLabel>Return</span></button>
                     </div>
 
                     <div class="flex flex-col gap-6 mt-8">
@@ -142,7 +140,7 @@
 
                     <div class="flex flex-col gap-2 mb-8">
                         <label for="password1" class="text-sm font-semibold text-surface-900 dark:text-surface-0">Password</label>
-                        <p-password id="password1" [(ngModel)]="password" placeholder="Enter your password" [toggleMask]="true" styleClass="w-full" [fluid]="true" [feedback]="false"> </p-password>
+                        <p-password id="password1" [(ngModel)]="password" placeholder="Enter your password" [toggleMask]="true" class="w-full" [fluid]="true" [feedback]="false"> </p-password>
                     </div>
 
                     <p-button label="Sign In" styleClass="w-full mb-4 shadow-lg shadow-primary/20" (onClick)="login()"> </p-button>
@@ -167,11 +165,9 @@
                         <button
                             *ngIf="!isInfoVisible"
                             pButton
-                            icon="pi pi-info-circle"
-                            label="Show App Info"
                             class="p-button-text p-button-sm p-button-secondary"
                             (click)="toggleInfo()"
-                        ></button>
+                        ><i pButtonIcon class="pi pi-info-circle" aria-hidden="true"></i><span pButtonLabel>Show App Info</span></button>
                     </div>
 
                     <!-- Mobile Features Overview -->
@@ -228,7 +224,7 @@
             </ul>
         </div>
     </div>
-    <ng-template pTemplate="footer">
+    <ng-template #footer>
         <p-button label="Close" icon="pi pi-check" (onClick)="showPatchnotes = false" />
     </ng-template>
 </p-dialog>
